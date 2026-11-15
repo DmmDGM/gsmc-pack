@@ -1,15 +1,15 @@
 // Imports
 import type ArchiveFile from "./archive-file";
-import type GSMCPackConfig from "./gsmcpack-config";
+import type GSMCPackCore from "./gsmcpack-core";
 import type RegistryIdentifier from "./registry-identifier";
 import type UpstreamData from "./upstream-data";
 
 export default abstract class RegistryDatabase {
     abstract readonly identifier: RegistryIdentifier;
-    readonly config: GSMCPackConfig;
+    readonly core: GSMCPackCore;
 
-    constructor(config: GSMCPackConfig) {
-        this.config = config;
+    constructor(core: GSMCPackCore) {
+        this.core = core;
     }
 
     abstract archive(archive: ArchiveFile): Promise<UpstreamData>;
