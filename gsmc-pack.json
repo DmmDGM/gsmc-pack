@@ -1,0 +1,14 @@
+{
+    "authors": [ "DmmD GM" ],
+    "description": "My example GSMC Pack.",
+    "environment": {
+        "loader": null,
+        "shader": null,
+        "version": "1.21.5"
+    },
+    "id": "example",
+    "name": "Example GSMC Pack",
+    "packages": {},
+    "schema": 1,
+    "version": "0.0.0"
+}
