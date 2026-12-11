@@ -15,8 +15,9 @@ const (
 	LoaderNeoForge Loader = "NEOFORGE"
 	LoaderQuilt    Loader = "QUILT"
 
-	// Special Loaders
+	// Miscellaneous Loaders
 	LoaderDatapack Loader = "DATAPACK"
+	LoaderNone     Loader = "NONE"
 )
 
 func IsPluginLoader(loader Loader) bool {
