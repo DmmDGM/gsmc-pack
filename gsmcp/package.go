@@ -1,4 +1,4 @@
-package gp
+package gsmcp
 
 type Package struct {
 	Environment Environment `json:"environment"`

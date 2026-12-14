@@ -1,4 +1,4 @@
-package gp
+package gsmcp
 
 import (
 	"encoding/json"

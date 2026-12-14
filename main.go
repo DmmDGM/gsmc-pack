@@ -6,7 +6,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/dmmdgm/gsmc-pack/gp"
+	"github.com/dmmdgm/gsmc-pack/gsmcp"
 	"github.com/urfave/cli/v3"
 )
 
@@ -34,14 +34,14 @@ func main() {
 					}
 
 					exists := true
-					packfile, err := gp.ReadPackfileLatest(dirpath)
+					packfile, err := gsmcp.ReadPackfileLatest(dirpath)
 					if err != nil {
 						exists = false
-						packfile = gp.InitPackfileLatest()
+						packfile = gsmcp.InitPackfileLatest()
 					}
 
 					if cmd.Bool("dry") {
-						data, err := gp.MarshalPathfileLatest(packfile)
+						data, err := gsmcp.MarshalPathfileLatest(packfile)
 						if err != nil {
 							log.Panic(err)
 						}
@@ -50,7 +50,7 @@ func main() {
 						return nil
 					}
 
-					gp.WritePackfileLatest(dirpath, packfile)
+					gsmcp.WritePackfileLatest(dirpath, packfile)
 					if exists {
 						fmt.Println("gsmc-pack: Updated existing 'gsmc-pack.json'")
 					} else {

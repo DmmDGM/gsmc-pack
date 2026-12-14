@@ -1,4 +1,4 @@
-package gp
+package gsmcp
 
 import (
 	"crypto/sha1"

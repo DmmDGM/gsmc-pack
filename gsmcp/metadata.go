@@ -1,4 +1,4 @@
-package gp
+package gsmcp
 
 type Metadata struct {
 	Authors     []string `json:"authors"`

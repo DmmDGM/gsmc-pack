@@ -1,4 +1,4 @@
-package gp
+package gsmcp
 
 type Environment struct {
 	Loader  Loader `json:"loader"`
