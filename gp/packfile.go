@@ -1,4 +1,4 @@
-package main
+package gp
 
 import (
 	"encoding/json"
@@ -18,9 +18,9 @@ type Packfile struct {
 }
 
 func ReadPackfile(dirpath string) Packfile {
-	packpath := filepath.Join(dirpath, "gsmc-pack.json")
+	jsonpath := filepath.Join(dirpath, "gsmc-pack.json")
 
-	data, err := os.ReadFile(packpath)
+	data, err := os.ReadFile(jsonpath)
 	if err != nil {
 		panic(err)
 	}
@@ -35,14 +35,14 @@ func ReadPackfile(dirpath string) Packfile {
 }
 
 func WritePackfile(dirpath string, packfile Packfile) {
-	packpath := filepath.Join(dirpath, "gsmc-pack.json")
+	jsonpath := filepath.Join(dirpath, "gsmc-pack.json")
 
 	data, err := json.MarshalIndent(&packfile, "", "    ")
 	if err != nil {
 		panic(err)
 	}
 
-	err = os.WriteFile(packpath, data, 0644)
+	err = os.WriteFile(jsonpath, data, 0644)
 	if err != nil {
 		panic(err)
 	}

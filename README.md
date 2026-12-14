@@ -2,20 +2,19 @@
 
 ## Roadmap
 
-- [ ] `gsmc-pack help`
-- [ ] `gsmc-pack version`
-- [ ] `gsmc-pack init`
-- [ ] `gsmc-pack list`
-- [ ] `gsmc-pack status`
-- [ ] `gsmc-pack sync <..queries>`
-- [ ] `gsmc-pack upgrade [..packages]`
-- [ ] `gsmc-pack query [..packages]`
-- [ ] `gsmc-pack test [..packages]`
-- [ ] `gsmc-pack remove [..packages]`
-- [ ] `gsmc-pack enable [..packages]`
-- [ ] `gsmc-pack disable [..packages]`
-- [ ] `gsmc-pack install`
-- [ ] `gsmc-pack convert [..files]`
-- [ ] `gsmc-pack migrate [loader/LOADER] [shader/SHADER] [version/VERSION]`
-- [ ] `gsmc-pack config [key] [value]`
-- [ ] `gsmc-pack cache <check|reset|prune>`
+- [ ] `gsmc-pack init [--dry]`
+- [ ] `gsmc-pack sync [--dry] [--parallel=SIZE]`
+- [ ] `gsmc-pack add <..queries> [--body|--head] [--dry] [--parallel=SIZE]`
+- [ ] `gsmc-pack update [..packages] [--body|--head] [--dry] [--parallel=SIZE]`
+- [ ] `gsmc-pack remove <..packages> [--body|--head] [--dry]`
+- [ ] `gsmc-pack test [..packages] [--verbose]`
+- [ ] `gsmc-pack stat [--verbose]`
+- [ ] `gsmc-pack list [--verbose]`
+- [ ] `gsmc-pack info <..files> [--verbose]`
+- [ ] `gsmc-pack search <..queries> [--verbose]`
+- [ ] `gsmc-pack file <..files> [--verbose]`
+- [ ] `gsmc-pack track <..files> [--dry]`
+- [ ] `gsmc-pack trackall [--dry]`
+- [ ] `gsmc-pack migrate <--loader=LOADER|--shader=SHADER|--version=VERSION> [--body|--head] [--dry] [--parallel=SIZE]`
+- [ ] `gsmc-pack cache [--reset|--prune=DAYS]`
+- [ ] `gsmc-pack upgrade`
