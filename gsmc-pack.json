@@ -1,5 +1,7 @@
 {
-    "authors": [ "DmmD GM" ],
+    "authors": [
+        "DmmD GM"
+    ],
     "description": "My example GSMC Pack.",
     "environment": {
         "loader": "DEFAULT",

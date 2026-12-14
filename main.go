@@ -33,31 +33,29 @@ func main() {
 						log.Panic(err)
 					}
 
-					schema, err := gp.ReadPackfileSchema(dirpath)
+					exists := true
+					packfile, err := gp.ReadPackfileLatest(dirpath)
 					if err != nil {
-						schema = 0
+						exists = false
+						packfile = gp.InitPackfileLatest()
 					}
 
-					var packfile1 *gp.Packfile1 = nil
-					switch schema {
-					case 0:
-						packfile1 = gp.InitPackfile1()
-					case 1:
-						packfile1, err = gp.ReadPackfile1(dirpath)
+					if cmd.Bool("dry") {
+						data, err := gp.MarshalPathfileLatest(packfile)
 						if err != nil {
 							log.Panic(err)
 						}
-					}
 
-					// upgrade logic here
-
-					if cmd.Bool("dry") {
-						fmt.Println("yuhhhh dry run'd")
-						fmt.Println(*packfile1)
+						fmt.Println(string(data))
 						return nil
 					}
 
-					fmt.Println("hai im gonna write you")
+					gp.WritePackfileLatest(dirpath, packfile)
+					if exists {
+						fmt.Println("gsmc-pack: Updated existing 'gsmc-pack.json'")
+					} else {
+						fmt.Println("gsmc-pack: Initialized new 'gsmc-pack.json'")
+					}
 					return nil
 				},
 			},
