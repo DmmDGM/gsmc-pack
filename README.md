@@ -2,7 +2,7 @@
 
 ## Roadmap
 
-- [ ] `gsmc-pack init [--dry]`
+- [x] `gsmc-pack init [--dry]`
 - [ ] `gsmc-pack sync [--dry] [--parallel=SIZE]`
 - [ ] `gsmc-pack add <..queries> [--body|--head] [--dry] [--parallel=SIZE]`
 - [ ] `gsmc-pack update [..packages] [--body|--head] [--dry] [--parallel=SIZE]`
