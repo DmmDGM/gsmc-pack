@@ -6,19 +6,58 @@ import (
 	"log"
 	"os"
 
+	"github.com/dmmdgm/gsmc-pack/gp"
 	"github.com/urfave/cli/v3"
 )
 
 func main() {
 	cmd := &cli.Command{
-		Name:  "gsmc-pack",
-		Usage: ":3",
+		Name:    "gsmc-pack",
+		Usage:   ":3",
+		Version: "v1.0.0",
 		Commands: []*cli.Command{
 			{
 				Name:  "init",
-				Usage: "Initializes a new GSMC packfile ('gsmc-pack.json')",
+				Usage: "Initializes or upgrades the GSMC packfile ('gsmc-pack.json')",
+				Flags: []cli.Flag{
+					&cli.BoolFlag{
+						Name:    "dry",
+						Aliases: []string{"d"},
+						Value:   false,
+						Usage:   "dry run",
+					},
+				},
 				Action: func(ctx context.Context, cmd *cli.Command) error {
-					fmt.Println("ran 'init'")
+					dirpath, err := os.Getwd()
+					if err != nil {
+						log.Panic(err)
+					}
+
+					schema, err := gp.ReadPackfileSchema(dirpath)
+					if err != nil {
+						schema = 0
+					}
+
+					var packfile1 *gp.Packfile1 = nil
+					switch schema {
+					case 0:
+						packfile1 = gp.InitPackfile1()
+					case 1:
+						packfile1, err = gp.ReadPackfile1(dirpath)
+						if err != nil {
+							log.Panic(err)
+						}
+					}
+
+					// upgrade logic here
+
+					if cmd.Bool("dry") {
+						fmt.Println("yuhhhh dry run'd")
+						fmt.Println(*packfile1)
+						return nil
+					}
+
+					fmt.Println("hai im gonna write you")
 					return nil
 				},
 			},
@@ -47,18 +86,18 @@ func main() {
 				},
 			},
 			{
-				Name:  "remove",
-				Usage: "Removes and uninstalls a tracked package from the GSMC packfile",
-				Action: func(ctx context.Context, cmd *cli.Command) error {
-					fmt.Println("ran 'remove'")
-					return nil
-				},
-			},
-			{
 				Name:  "test",
 				Usage: "Checks environment requirements for a tracked package in the GSMC packfile",
 				Action: func(ctx context.Context, cmd *cli.Command) error {
 					fmt.Println("ran 'test'")
+					return nil
+				},
+			},
+			{
+				Name:  "remove",
+				Usage: "Removes and uninstalls a tracked package from the GSMC packfile",
+				Action: func(ctx context.Context, cmd *cli.Command) error {
+					fmt.Println("ran 'remove'")
 					return nil
 				},
 			},
@@ -87,18 +126,18 @@ func main() {
 				},
 			},
 			{
-				Name:  "search",
-				Usage: "Finds a package in online registries from a search query",
-				Action: func(ctx context.Context, cmd *cli.Command) error {
-					fmt.Println("ran 'search'")
-					return nil
-				},
-			},
-			{
 				Name:  "file",
 				Usage: "Finds a package in online registries from an existing package file",
 				Action: func(ctx context.Context, cmd *cli.Command) error {
 					fmt.Println("ran 'file'")
+					return nil
+				},
+			},
+			{
+				Name:  "search",
+				Usage: "Finds a package in online registries from a search query",
+				Action: func(ctx context.Context, cmd *cli.Command) error {
+					fmt.Println("ran 'search'")
 					return nil
 				},
 			},
@@ -131,14 +170,6 @@ func main() {
 				Usage: "Modifies the caching behavior of GSMC Pack",
 				Action: func(ctx context.Context, cmd *cli.Command) error {
 					fmt.Println("ran 'cache'")
-					return nil
-				},
-			},
-			{
-				Name:  "upgrade",
-				Usage: "Upgrades to the latest version of GSMC Pack",
-				Action: func(ctx context.Context, cmd *cli.Command) error {
-					fmt.Println("ran 'upgrade'")
 					return nil
 				},
 			},

@@ -2,13 +2,13 @@
     "authors": [ "DmmD GM" ],
     "description": "My example GSMC Pack.",
     "environment": {
-        "loader": null,
-        "shader": null,
-        "version": "1.21.5"
+        "loader": "DEFAULT",
+        "shader": "DEFAULT",
+        "version": "26.4"
     },
     "id": "example",
     "name": "Example GSMC Pack",
     "packages": {},
     "schema": 1,
-    "version": "0.0.0"
+    "version": "v0.0.0"
 }
