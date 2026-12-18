@@ -9,7 +9,7 @@ type Packfile1 struct {
 	Authors     []string           `json:"authors"`
 	Description string             `json:"description"`
 	Environment Environment        `json:"environment"`
-	Id          string             `json:"id"`
+	ID          string             `json:"id"`
 	Name        string             `json:"name"`
 	Packages    map[string]Package `json:"packages"`
 	Schema      int                `json:"schema"`
@@ -25,7 +25,7 @@ func InitPackfile1() *Packfile1 {
 			Shader:  DefaultShader,
 			Version: "26.4",
 		},
-		Id:       "my-pack",
+		ID:       "my-pack",
 		Name:     "",
 		Packages: map[string]Package{},
 		Schema:   1,

@@ -11,13 +11,13 @@ import (
 func App() *cli.Command {
 	dirpath, err := os.Getwd()
 	if err != nil {
-		log.Panic(err)
+		log.Fatal(err)
 	}
 
 	return &cli.Command{
 		Name:    "gsmc-pack",
 		Usage:   ":3",
-		Version: "v1.0.0",
+		Version: gsmcp.BuildVersion,
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:    "mcdir",

@@ -21,37 +21,57 @@ func InitCommand() *cli.Command {
 				Value:   false,
 				Usage:   "dry run",
 			},
+			&cli.BoolFlag{
+				Name:    "yes",
+				Aliases: []string{"y"},
+				Value:   false,
+				Usage:   "skip confirmation",
+			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			dirpath, filename := cmd.String("mcdir"), cmd.String("packfile")
 			srcpath := filepath.Join(dirpath, filename)
+			packfile, _ := gsmcp.ReadPackfile(srcpath)
 
-			exists := true
-			packfile, err := gsmcp.ReadPackfile(srcpath)
-			if err != nil {
-				exists = false
+			exists := packfile != nil
+			if !exists {
 				packfile = gsmcp.InitPackfile()
 			}
 
 			if cmd.Bool("dry") {
 				data, err := gsmcp.MarshalPackfile(packfile)
 				if err != nil {
-					log.Panic(err)
+					log.Fatal(err)
 				}
 
 				fmt.Println(string(data))
 				return nil
 			}
 
-			err = gsmcp.WritePackfile(srcpath, packfile)
+			if !cmd.Bool("yes") {
+				if exists {
+					fmt.Printf("Packfile '%s' already exists, update instead? [y/N] ", filename)
+				} else {
+					fmt.Printf("Ready to initialize new packfile '%s'? [y/N] ", filename)
+				}
+
+				var confirm string
+				fmt.Scanln(&confirm)
+				if confirm != "y" && confirm != "Y" {
+					fmt.Printf("Operation canceled!\n")
+					return nil
+				}
+			}
+
+			err := gsmcp.WritePackfile(srcpath, packfile)
 			if err != nil {
-				log.Panic(err)
+				log.Fatal(err)
 			}
 
 			if exists {
-				fmt.Printf("gsmc-pack: Updated existing '%s'\n", filename)
+				fmt.Printf("Updated existing packfile '%s'\n", filename)
 			} else {
-				fmt.Printf("gsmc-pack: Initialized new '%s'\n", filename)
+				fmt.Printf("Initialized new packfile '%s'\n", filename)
 			}
 			return nil
 		},
