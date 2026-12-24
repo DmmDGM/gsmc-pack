@@ -2,29 +2,9 @@ package gsmcp
 
 type Loader string
 
-// Plugin Loaders
-
 const (
-	BukkitLoader Loader = "BUKKIT"
-	PaperLoader  Loader = "PAPER"
-	PurpurLoader Loader = "PURPUR"
-	SpigotLoader Loader = "SPIGOT"
+	DatapackLoader Loader = "DATAPACK"
 )
-
-func IsPluginLoader(loader Loader) bool {
-	switch loader {
-	case
-		BukkitLoader,
-		PaperLoader,
-		PurpurLoader,
-		SpigotLoader:
-		return true
-	default:
-		return false
-	}
-}
-
-// Mod Loaders
 
 const (
 	FabricLoader   Loader = "FABRIC"
@@ -33,7 +13,27 @@ const (
 	QuiltLoader    Loader = "QUILT"
 )
 
-func IsModLoader(loader Loader) bool {
+const (
+	BukkitLoader Loader = "BUKKIT"
+	PaperLoader  Loader = "PAPER"
+	PurpurLoader Loader = "PURPUR"
+	SpigotLoader Loader = "SPIGOT"
+)
+
+const (
+	VanillaLoader Loader = "VANILLA"
+)
+
+func (loader Loader) IsDatapackLoader() bool {
+	switch loader {
+	case DatapackLoader:
+		return true
+	default:
+		return false
+	}
+}
+
+func (loader Loader) IsModLoader() bool {
 	switch loader {
 	case
 		FabricLoader,
@@ -46,9 +46,15 @@ func IsModLoader(loader Loader) bool {
 	}
 }
 
-// Miscellaneous Loaders
-
-const (
-	DatapackLoader Loader = "DATAPACK"
-	DefaultLoader  Loader = "DEFAULT"
-)
+func (loader Loader) IsPluginLoader() bool {
+	switch loader {
+	case
+		BukkitLoader,
+		PaperLoader,
+		PurpurLoader,
+		SpigotLoader:
+		return true
+	default:
+		return false
+	}
+}

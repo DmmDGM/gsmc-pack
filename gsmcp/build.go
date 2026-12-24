@@ -1,5 +1,5 @@
 package gsmcp
 
 const (
-	BuildVersion string = "1.0.0"
+	BuildVersion string = "v1.0.0"
 )

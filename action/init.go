@@ -3,7 +3,6 @@ package action
 import (
 	"context"
 	"fmt"
-	"log"
 	"path/filepath"
 
 	"github.com/dmmdgm/gsmc-pack/gsmcp"
@@ -13,7 +12,7 @@ import (
 func InitCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "init",
-		Usage: "Initializes or updates the GSMC packfile",
+		Usage: "Initializes the GSMC packfile",
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:    "dry",
@@ -25,54 +24,45 @@ func InitCommand() *cli.Command {
 				Name:    "yes",
 				Aliases: []string{"y"},
 				Value:   false,
-				Usage:   "skip confirmation",
+				Usage:   "skip confirmations",
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			dirpath, filename := cmd.String("mcdir"), cmd.String("packfile")
 			srcpath := filepath.Join(dirpath, filename)
-			packfile, _ := gsmcp.ReadPackfile(srcpath)
 
-			exists := packfile != nil
-			if !exists {
-				packfile = gsmcp.InitPackfile()
+			packfile, err := gsmcp.ReadPackfile(srcpath)
+			if err != nil {
+				initPackfile := gsmcp.InitPackfile()
+				packfile = &initPackfile
+			} else if !cmd.Bool("yes") {
+				var confirm string
+				fmt.Printf("Packfile '%s' already exists, reinitialize? [y/N] ", filename)
+				if fmt.Scanln(&confirm); !(confirm == "y" || confirm == "Y") {
+					fmt.Println("Initialization canceled!")
+					return nil
+				}
+
+				reinitPackfile := gsmcp.ReinitPackfile(*packfile)
+				packfile = &reinitPackfile
 			}
 
 			if cmd.Bool("dry") {
-				data, err := gsmcp.MarshalPackfile(packfile)
+				data, err := gsmcp.MarshalPackfile(*packfile)
 				if err != nil {
-					log.Fatal(err)
+					return err
 				}
 
 				fmt.Println(string(data))
-				return nil
-			}
-
-			if !cmd.Bool("yes") {
-				if exists {
-					fmt.Printf("Packfile '%s' already exists, update instead? [y/N] ", filename)
-				} else {
-					fmt.Printf("Ready to initialize new packfile '%s'? [y/N] ", filename)
-				}
-
-				var confirm string
-				fmt.Scanln(&confirm)
-				if confirm != "y" && confirm != "Y" {
-					fmt.Printf("Operation canceled!\n")
-					return nil
-				}
-			}
-
-			err := gsmcp.WritePackfile(srcpath, packfile)
-			if err != nil {
-				log.Fatal(err)
-			}
-
-			if exists {
-				fmt.Printf("Updated existing packfile '%s'\n", filename)
 			} else {
-				fmt.Printf("Initialized new packfile '%s'\n", filename)
+				err = gsmcp.WritePackfile(srcpath, *packfile)
+				if err != nil {
+					return err
+				}
+
+				fmt.Printf("Initialized packfile '%s'\n", filename)
 			}
+
 			return nil
 		},
 	}

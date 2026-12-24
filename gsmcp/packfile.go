@@ -5,60 +5,66 @@ import (
 	"os"
 )
 
+type Packfile struct {
+	Authors     []string           `json:"authors"`
+	Description string             `json:"description"`
+	Environment MonoEnvironment    `json:"environment"`
+	ID          string             `json:"id"`
+	Name        string             `json:"name"`
+	Packages    map[string]Package `json:"packages"`
+	Version     string             `json:"version"`
+}
+
 const (
 	DefaultPackfileFilename string = "gsmc-pack.json"
-	LatestPackfileSchema    int    = 1
 )
 
-func InitPackfile() *Packfile1 {
-	return InitPackfile1()
+func InitPackfile() Packfile {
+	return Packfile{
+		Authors:     []string{},
+		Description: "",
+		Environment: MonoEnvironment{
+			Loader:  VanillaLoader,
+			Shader:  VanillaShader,
+			Version: "26.4",
+		},
+		ID:       "my-pack",
+		Name:     "",
+		Packages: map[string]Package{},
+		Version:  "v0.0.0",
+	}
 }
 
-func MarshalPackfile(packfile *Packfile1) ([]byte, error) {
-	return MarshalPackfile1(packfile)
+func MarshalPackfile(packfile Packfile) ([]byte, error) {
+	return json.MarshalIndent(packfile, "", "    ")
 }
 
-func ReadPackfile(srcpath string) (*Packfile1, error) {
-	schema, err := ReadPackfileSchema(srcpath)
+func ReadPackfile(srcpath string) (*Packfile, error) {
+	data, err := os.ReadFile(srcpath)
 	if err != nil {
 		return nil, err
 	}
 
-	var packfile1 *Packfile1
-	switch schema {
-	case 1:
-		packfile1, err = ReadPackfile1(srcpath)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	// upgrade logic here
-
-	return packfile1, nil
+	var packfile Packfile
+	err = UnmarshalPackfile(data, &packfile)
+	return &packfile, err
 }
 
-func ReadPackfileSchema(srcpath string) (int, error) {
-	data, err := os.ReadFile(srcpath)
+func ReinitPackfile(packfile Packfile) Packfile {
+	// no-op as of right now :333333 (yuh hi this is human written)
+	// could be used in the future for backwards-compatibility tho
+	return packfile
+}
+
+func UnmarshalPackfile(data []byte, packfile *Packfile) error {
+	return json.Unmarshal(data, packfile)
+}
+
+func WritePackfile(destpath string, packfile Packfile) error {
+	data, err := MarshalPackfile(packfile)
 	if err != nil {
-		return 0, err
+		return err
 	}
 
-	var packfile struct {
-		Schema int `json:"schema"`
-	}
-	err = json.Unmarshal(data, &packfile)
-	if err != nil {
-		return 0, err
-	}
-
-	return packfile.Schema, nil
-}
-
-func UnmarshalPackfile(data []byte) (*Packfile1, error) {
-	return UnmarshalPackfile1(data)
-}
-
-func WritePackfile(destpath string, packfile *Packfile1) error {
-	return WritePackfile1(destpath, packfile)
+	return os.WriteFile(destpath, data, 0644)
 }
