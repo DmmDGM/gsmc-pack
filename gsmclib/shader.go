@@ -8,5 +8,5 @@ const (
 )
 
 const (
-	VanillaShader Shader = "VANILLA"
+	NoShader Shader = "NOSHADER"
 )

@@ -1,8 +1,10 @@
 package gsmccli
 
 import (
+	"fmt"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/modrinth"
@@ -10,8 +12,74 @@ import (
 )
 
 var (
-	ModrinthRegistry gsmclib.Registry = modrinth.ModrinthRegistry{}
+	Registries map[gsmclib.API]gsmclib.Registry = map[gsmclib.API]gsmclib.Registry{
+		gsmclib.ModrinthAPI: modrinth.ModrinthRegistry{},
+	}
 )
+
+func Hprintf(header string, indent, padding int, format string, args ...any) {
+	Hprinth(header, indent, padding)
+
+	fmt.Printf(format, args...)
+}
+
+func Hprinth(header string, indent, padding int) {
+	prefix := strings.Repeat(" ", indent*4)
+	postfix := strings.Repeat(" ", padding-len(header))
+
+	fmt.Print(prefix + header + postfix)
+}
+
+func Hprintsw[T comparable](header string, indent, padding int, slice []T, wrap int) {
+	for index, value := range slice {
+		if index == 0 {
+			Hprinth(header, indent, padding)
+		} else if index%wrap == 0 {
+			Hprinth("", indent, padding)
+		}
+
+		fmt.Print(value)
+
+		if index == len(slice)-1 {
+			fmt.Print("\n")
+		} else if index%wrap == wrap-1 {
+			fmt.Print(",\n")
+		} else {
+			fmt.Print(", ")
+		}
+	}
+
+	if len(slice) == 0 {
+		fmt.Print("\n")
+	}
+}
+
+func Hprintswt[T comparable](header string, indent, padding int, slice []T, wrap int, target T) {
+	for index, value := range slice {
+		if index == 0 {
+			Hprinth(header, indent, padding)
+		} else if index%wrap == 0 {
+			Hprinth("", indent, padding)
+		}
+
+		fmt.Print(value)
+		if value == target {
+			fmt.Print("*")
+		}
+
+		if index == len(slice)-1 {
+			fmt.Print("\n")
+		} else if index%wrap == wrap-1 {
+			fmt.Print(",\n")
+		} else {
+			fmt.Print(", ")
+		}
+	}
+
+	if len(slice) == 0 {
+		fmt.Print("\n")
+	}
+}
 
 func New() *cli.Command {
 	dirpath, err := os.Getwd()
@@ -35,6 +103,18 @@ func New() *cli.Command {
 				Aliases: []string{"p"},
 				Value:   gsmclib.DefaultPackfileFilename,
 				Usage:   "packfile filepath",
+			},
+			&cli.IntFlag{
+				Name:    "parallel",
+				Aliases: []string{"l"},
+				Value:   3,
+				Usage:   "parallel downloads",
+			},
+			&cli.IntFlag{
+				Name:    "retries",
+				Aliases: []string{"r"},
+				Value:   5,
+				Usage:   "ratelimit retries",
 			},
 		},
 		Commands: []*cli.Command{

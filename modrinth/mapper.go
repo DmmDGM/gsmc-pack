@@ -6,6 +6,10 @@ import (
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 )
 
+const (
+	ResourcepackEnum = "minecraft"
+)
+
 var (
 	LoaderMap map[string]gsmclib.Loader = map[string]gsmclib.Loader{
 		"datapack": gsmclib.DatapackLoader,
@@ -110,7 +114,7 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 			}
 		} else if _, ok := ShaderMap[mloader]; ok {
 			types = append(types, gsmclib.ShaderType)
-		} else if mloader == "minecraft" {
+		} else if mloader == ResourcepackEnum {
 			types = append(types, gsmclib.ResourcepackType)
 		}
 	}

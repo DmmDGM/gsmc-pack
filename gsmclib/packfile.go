@@ -24,9 +24,9 @@ func InitPackfile() Packfile {
 		Authors:     []string{},
 		Description: "",
 		Environment: MonoEnvironment{
-			Loader:  VanillaLoader,
-			Shader:  VanillaShader,
-			Version: "26.4",
+			Loader:  NoLoader,
+			Shader:  NoShader,
+			Version: LatestMinecraftVersion,
 		},
 		ID:       "my-pack",
 		Name:     "",

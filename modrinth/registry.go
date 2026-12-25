@@ -95,14 +95,14 @@ func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, envir
 	var hashes []string
 	pkgs := make(map[string]gsmclib.Package)
 
-VersionMap:
+Versions:
 	for _, version := range versions {
 		for _, file := range version.Files {
 			if file.Primary {
 				hash, pkg := MapVersionObjectToPackage(version, file)
 				hashes = append(hashes, hash)
 				pkgs[hash] = pkg
-				continue VersionMap
+				continue Versions
 			}
 		}
 
@@ -111,7 +111,7 @@ VersionMap:
 			hash, pkg := MapVersionObjectToPackage(version, file)
 			hashes = append(hashes, hash)
 			pkgs[hash] = pkg
-			continue VersionMap
+			continue Versions
 		}
 	}
 
@@ -121,7 +121,7 @@ VersionMap:
 func (registry ModrinthRegistry) FetchPackagesFromSlugEnvironment(slug string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
 	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
 	if err != nil {
-		return nil, nil, nil
+		return nil, nil, err
 	}
 
 	return registry.FetchPackagesFromIDEnvironment(projectID.ID, environment, retries)

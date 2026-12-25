@@ -21,7 +21,7 @@ const (
 )
 
 const (
-	VanillaLoader Loader = "VANILLA"
+	NoLoader Loader = "NOLOADER"
 )
 
 func (loader Loader) IsDatapackLoader() bool {
