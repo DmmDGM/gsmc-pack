@@ -1,4 +1,4 @@
-package action
+package gsmccli
 
 import (
 	"context"
@@ -7,12 +7,12 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-func SyncCommand() *cli.Command {
+func CacheCommand() *cli.Command {
 	return &cli.Command{
-		Name:  "sync",
-		Usage: "Installs all tracked packages in the GSMC packfile",
+		Name:  "cache",
+		Usage: "Modifies the caching behavior of GSMC Pack",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			fmt.Println("ran 'sync'")
+			fmt.Println("ran 'cache'")
 			return nil
 		},
 	}

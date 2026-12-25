@@ -1,4 +1,4 @@
-package action
+package gsmccli
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 func StatCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "stat",
-		Usage: "Summarize details for all tracked and untracked packages in the Minecraft directory",
+		Usage: "Summarizes details for all tracked and untracked packages in the Minecraft directory",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			fmt.Println("ran 'stat'")
 			return nil

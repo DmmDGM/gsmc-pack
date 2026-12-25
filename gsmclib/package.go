@@ -1,4 +1,4 @@
-package gsmcp
+package gsmclib
 
 type Package struct {
 	Environment PolyEnvironment `json:"environment"`

@@ -1,4 +1,4 @@
-package gsmcp
+package gsmclib
 
 import (
 	"encoding/json"

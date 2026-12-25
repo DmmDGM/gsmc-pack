@@ -1,0 +1,15 @@
+{
+    "authors": [
+        "DmmD GM"
+    ],
+    "description": "My example GSMC Pack.",
+    "environment": {
+        "loader": "FABRIC",
+        "shader": "IRIS",
+        "version": "26.4"
+    },
+    "id": "example",
+    "name": "Example GSMC Pack",
+    "packages": {},
+    "version": "v0.0.0"
+}

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dmmdgm/gsmc-pack/gsmcp"
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
 )
 
 type Session struct {
@@ -21,7 +21,7 @@ var (
 	Client = &http.Client{
 		Timeout: ClientTimeout,
 	}
-	UserAgent = fmt.Sprintf("dmmdgm/gsmc-pack/%s (dmmdgm@dmmdgm.dev)", gsmcp.BuildVersion)
+	UserAgent = fmt.Sprintf("dmmdgm/gsmc-pack/%s (dmmdgm@dmmdgm.dev)", gsmclib.BuildVersion)
 )
 
 func (session Session) DoUnmarshalJSONWithRetries(retries int, data any) error {

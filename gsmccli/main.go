@@ -1,14 +1,19 @@
-package action
+package gsmccli
 
 import (
 	"log"
 	"os"
 
-	"github.com/dmmdgm/gsmc-pack/gsmcp"
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
+	"github.com/dmmdgm/gsmc-pack/modrinth"
 	"github.com/urfave/cli/v3"
 )
 
-func App() *cli.Command {
+var (
+	ModrinthRegistry gsmclib.Registry = modrinth.ModrinthRegistry{}
+)
+
+func New() *cli.Command {
 	dirpath, err := os.Getwd()
 	if err != nil {
 		log.Fatal(err)
@@ -17,7 +22,7 @@ func App() *cli.Command {
 	return &cli.Command{
 		Name:    "gsmc-pack",
 		Usage:   ":3",
-		Version: gsmcp.BuildVersion,
+		Version: gsmclib.BuildVersion,
 		Flags: []cli.Flag{
 			&cli.StringFlag{
 				Name:    "mcdir",
@@ -28,7 +33,7 @@ func App() *cli.Command {
 			&cli.StringFlag{
 				Name:    "packfile",
 				Aliases: []string{"p"},
-				Value:   gsmcp.DefaultPackfileFilename,
+				Value:   gsmclib.DefaultPackfileFilename,
 				Usage:   "packfile filepath",
 			},
 		},
@@ -49,5 +54,6 @@ func App() *cli.Command {
 			MigrateCommand(),
 			CacheCommand(),
 		},
+		UseShortOptionHandling: true,
 	}
 }

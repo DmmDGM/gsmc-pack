@@ -1,4 +1,4 @@
-package action
+package gsmccli
 
 import (
 	"context"
@@ -7,12 +7,12 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-func CacheCommand() *cli.Command {
+func InfoCommand() *cli.Command {
 	return &cli.Command{
-		Name:  "cache",
-		Usage: "Modifies the caching behavior of GSMC Pack",
+		Name:  "info",
+		Usage: "Displays package metadata for an existing package file",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			fmt.Println("ran 'cache'")
+			fmt.Println("ran 'info'")
 			return nil
 		},
 	}

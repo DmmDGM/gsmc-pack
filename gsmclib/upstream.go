@@ -1,4 +1,4 @@
-package gsmcp
+package gsmclib
 
 type Upstream struct {
 	API API    `json:"api"`

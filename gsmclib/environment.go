@@ -1,4 +1,4 @@
-package gsmcp
+package gsmclib
 
 type MonoEnvironment struct {
 	Loader  Loader `json:"loader"`

@@ -5,8 +5,9 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
+	"time"
 
-	"github.com/dmmdgm/gsmc-pack/gsmcp"
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
 )
 
 type FileObject struct {
@@ -24,79 +25,82 @@ type ProjectIDObject struct {
 }
 
 type VersionObject struct {
-	Files        []FileObject `json:"files"`
-	GameVersions []string     `json:"game_versions"`
-	ID           string       `json:"id"`
-	Loaders      []string     `json:"loaders"`
-	ProjectID    string       `json:"project_id"`
+	DatePublished time.Time    `json:"date_published"`
+	Files         []FileObject `json:"files"`
+	GameVersions  []string     `json:"game_versions"`
+	ID            string       `json:"id"`
+	Loaders       []string     `json:"loaders"`
+	ProjectID     string       `json:"project_id"`
 }
 
-func (registry ModrinthRegistry) FetchPackageFromBinary(data []byte, retries int) (string, gsmcp.Package, error) {
+func (registry ModrinthRegistry) FetchPackageFromBinary(data []byte, retries int) (string, gsmclib.Package, error) {
 	hash := SHA1HashBinary(data)
 
 	return registry.FetchPackageFromSHA1(hash, retries)
 }
 
-func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmcp.Package, error) {
+func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmclib.Package, error) {
 	hash, err := SHA1HashFile(srcpath)
 	if err != nil {
-		return "", gsmcp.Package{}, err
+		return "", gsmclib.Package{}, err
 	}
 
 	return registry.FetchPackageFromSHA1(hash, retries)
 }
 
-func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) (string, gsmcp.Package, error) {
+func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromSHA1(hash, retries)
 	if err != nil {
-		return "", gsmcp.Package{}, err
+		return "", gsmclib.Package{}, err
 	}
 
 	for _, file := range version.Files {
 		if file.Hashes.SHA1 == hash {
-			hash, pkg := PackageVersionObject(version, file)
+			hash, pkg := MapVersionObjectToPackage(version, file)
 			return hash, pkg, nil
 		}
 	}
 
-	return "", gsmcp.Package{}, &BadPackageError{}
+	return "", gsmclib.Package{}, &BadPackageError{}
 }
 
-func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, retries int) (string, gsmcp.Package, error) {
+func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromVersionID(tag, retries)
 	if err != nil {
-		return "", gsmcp.Package{}, err
+		return "", gsmclib.Package{}, err
 	}
 
 	for _, file := range version.Files {
 		if file.Primary {
-			hash, pkg := PackageVersionObject(version, file)
+			hash, pkg := MapVersionObjectToPackage(version, file)
 			return hash, pkg, nil
 		}
 	}
 
 	if len(version.Files) > 0 {
 		file := version.Files[0]
-		hash, pkg := PackageVersionObject(version, file)
+		hash, pkg := MapVersionObjectToPackage(version, file)
 		return hash, pkg, nil
 	}
 
-	return "", gsmcp.Package{}, &BadPackageError{}
+	return "", gsmclib.Package{}, &BadPackageError{}
 }
 
-func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, environment gsmcp.MonoEnvironment, retries int) (map[string]gsmcp.Package, error) {
+func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
 	versions, err := registry.FetchVersionsFromProjectIDEnvironment(id, environment, retries)
 	if err != nil {
-		return map[string]gsmcp.Package{}, err
+		return nil, nil, err
 	}
 
-	pkgs := make(map[string]gsmcp.Package)
+	var hashes []string
+	pkgs := make(map[string]gsmclib.Package)
 
 VersionMap:
 	for _, version := range versions {
 		for _, file := range version.Files {
 			if file.Primary {
-				hash, pkg := PackageVersionObject(version, file)
+				hash, pkg := MapVersionObjectToPackage(version, file)
+				hashes = append(hashes, hash)
 				pkgs[hash] = pkg
 				continue VersionMap
 			}
@@ -104,19 +108,20 @@ VersionMap:
 
 		if len(version.Files) > 0 {
 			file := version.Files[0]
-			hash, pkg := PackageVersionObject(version, file)
+			hash, pkg := MapVersionObjectToPackage(version, file)
+			hashes = append(hashes, hash)
 			pkgs[hash] = pkg
 			continue VersionMap
 		}
 	}
 
-	return pkgs, nil
+	return hashes, pkgs, nil
 }
 
-func (registry ModrinthRegistry) FetchPackagesFromSlugEnvironment(slug string, environment gsmcp.MonoEnvironment, retries int) (map[string]gsmcp.Package, error) {
+func (registry ModrinthRegistry) FetchPackagesFromSlugEnvironment(slug string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
 	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
 	if err != nil {
-		return map[string]gsmcp.Package{}, nil
+		return nil, nil, nil
 	}
 
 	return registry.FetchPackagesFromIDEnvironment(projectID.ID, environment, retries)
@@ -146,31 +151,31 @@ func (registry ModrinthRegistry) FetchVersionFromVersionID(versionID string, ret
 	return version, err
 }
 
-func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID string, environment gsmcp.MonoEnvironment, retries int) ([]VersionObject, error) {
+func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID string, environment gsmclib.MonoEnvironment, retries int) ([]VersionObject, error) {
 	query := url.Values{}
 
 	mcversion := []string{environment.Version}
 	if value, err := json.Marshal(mcversion); err != nil {
-		return []VersionObject{}, err
+		return nil, err
 	} else {
 		query.Add("game_versions", string(value))
 	}
 
-	loaders := MapModrinthLoadersFromLoaders([]gsmcp.Loader{environment.Loader})
-	shaders := MapModrinthLoadersFromShaders([]gsmcp.Shader{environment.Shader})
+	loaders := MapModrinthLoadersFromLoaders([]gsmclib.Loader{environment.Loader})
+	shaders := MapModrinthLoadersFromShaders([]gsmclib.Shader{environment.Shader})
 	mloaders := slices.Concat(loaders, shaders)
 	if mloaders == nil {
-		mloaders = []string{}
+		mloaders = make([]string, 0)
 	}
 	if value, err := json.Marshal(mloaders); err != nil {
-		return []VersionObject{}, err
+		return nil, err
 	} else {
 		query.Add("loaders", string(value))
 	}
 
 	changelog := false
 	if value, err := json.Marshal(changelog); err != nil {
-		return []VersionObject{}, err
+		return nil, err
 	} else {
 		query.Add("include_changelog", string(value))
 	}
@@ -182,9 +187,9 @@ func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID
 		Scheme:   "https",
 	}
 
-	fmt.Println(url.String())
 	var version []VersionObject
 	err := NewGetSession(url.String()).DoUnmarshalJSONWithRetries(retries, &version)
+	slices.SortFunc(version, func(a, b VersionObject) int { return b.DatePublished.Compare(a.DatePublished) })
 	return version, err
 }
 
