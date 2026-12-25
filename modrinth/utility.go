@@ -27,12 +27,41 @@ var (
 		"purpur": gsmcp.PurpurLoader,
 		"spigot": gsmcp.SpigotLoader,
 	}
+	LoaderUnmap map[gsmcp.Loader]string = map[gsmcp.Loader]string{
+		gsmcp.DatapackLoader: "datapack",
+
+		gsmcp.FabricLoader:   "fabric",
+		gsmcp.ForgeLoader:    "forge",
+		gsmcp.NeoForgeLoader: "neoforge",
+		gsmcp.QuiltLoader:    "quilt",
+
+		gsmcp.BukkitLoader: "bukkit",
+		gsmcp.PaperLoader:  "paper",
+		gsmcp.PurpurLoader: "purpur",
+		gsmcp.SpigotLoader: "spigot",
+	}
 	ShaderMap map[string]gsmcp.Shader = map[string]gsmcp.Shader{
-		"iris":      gsmcp.IrisShader,
-		"minecraft": gsmcp.VanillaShader,
-		"optifine":  gsmcp.OptifineShader,
+		"iris":     gsmcp.IrisShader,
+		"optifine": gsmcp.OptifineShader,
+	}
+	ShaderUnmap map[gsmcp.Shader]string = map[gsmcp.Shader]string{
+		gsmcp.IrisShader:     "iris",
+		gsmcp.OptifineShader: "optifine",
 	}
 )
+
+func MapModrinthLoadersFromLoaders(loaders []gsmcp.Loader) []string {
+	var mloaders []string
+
+	for _, loader := range loaders {
+		if mloader, ok := LoaderUnmap[loader]; ok {
+			mloaders = append(mloaders, mloader)
+		}
+	}
+
+	slices.Sort(mloaders)
+	return slices.Compact(mloaders)
+}
 
 func MapModrinthLoadersToLoaders(mloaders []string) []gsmcp.Loader {
 	var loaders []gsmcp.Loader
@@ -45,6 +74,19 @@ func MapModrinthLoadersToLoaders(mloaders []string) []gsmcp.Loader {
 
 	slices.Sort(loaders)
 	return slices.Compact(loaders)
+}
+
+func MapModrinthLoadersFromShaders(shaders []gsmcp.Shader) []string {
+	var mloaders []string
+
+	for _, shader := range shaders {
+		if mloader, ok := ShaderUnmap[shader]; ok {
+			mloaders = append(mloaders, mloader)
+		}
+	}
+
+	slices.Sort(mloaders)
+	return slices.Compact(mloaders)
 }
 
 func MapModrinthLoadersToShaders(mloaders []string) []gsmcp.Shader {
@@ -82,6 +124,23 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmcp.Type {
 
 	slices.Sort(types)
 	return slices.Compact(types)
+}
+
+func PackageVersionObject(version VersionObject, file FileObject) (string, gsmcp.Package) {
+	return file.Hashes.SHA1, gsmcp.Package{
+		Environment: gsmcp.PolyEnvironment{
+			Loaders:  MapModrinthLoadersToLoaders(version.Loaders),
+			Shaders:  MapModrinthLoadersToShaders(version.Loaders),
+			Versions: SortMinecraftVersions(version.GameVersions),
+		},
+		Types: MapModrinthLoadersToTypes(version.Loaders),
+		Upstream: gsmcp.Upstream{
+			API: gsmcp.ModrinthAPI,
+			ID:  version.ProjectID,
+			Tag: version.ID,
+			URL: file.URL,
+		},
+	}
 }
 
 func ParseRatelimitDuration(resp *http.Response) (time.Duration, error) {

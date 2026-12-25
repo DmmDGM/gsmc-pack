@@ -24,7 +24,7 @@ func InitCommand() *cli.Command {
 				Name:    "yes",
 				Aliases: []string{"y"},
 				Value:   false,
-				Usage:   "skip confirmations",
+				Usage:   "always yes",
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -33,37 +33,35 @@ func InitCommand() *cli.Command {
 
 			packfile, err := gsmcp.ReadPackfile(srcpath)
 			if err != nil {
-				initPackfile := gsmcp.InitPackfile()
-				packfile = &initPackfile
-			} else if !cmd.Bool("yes") {
-				var confirm string
-				fmt.Printf("Packfile '%s' already exists, reinitialize? [y/N] ", filename)
-				if fmt.Scanln(&confirm); !(confirm == "y" || confirm == "Y") {
-					fmt.Println("Initialization canceled!")
-					return nil
+				packfile = gsmcp.InitPackfile()
+			} else {
+				if !cmd.Bool("yes") {
+					var confirm string
+					fmt.Printf("Packfile '%s' already exists, reinitialize? [y/N] ", filename)
+					if fmt.Scanln(&confirm); !(confirm == "y" || confirm == "Y") {
+						fmt.Println("Initialization canceled!")
+						return nil
+					}
 				}
 
-				reinitPackfile := gsmcp.ReinitPackfile(*packfile)
-				packfile = &reinitPackfile
+				packfile = gsmcp.ReinitPackfile(packfile)
 			}
 
 			if cmd.Bool("dry") {
-				data, err := gsmcp.MarshalPackfile(*packfile)
-				if err != nil {
+				if data, err := gsmcp.MarshalPackfile(packfile); err != nil {
 					return err
+				} else {
+					fmt.Println(string(data))
+					return nil
 				}
-
-				fmt.Println(string(data))
-			} else {
-				err = gsmcp.WritePackfile(srcpath, *packfile)
-				if err != nil {
-					return err
-				}
-
-				fmt.Printf("Initialized packfile '%s'\n", filename)
 			}
 
-			return nil
+			if err = gsmcp.WritePackfile(srcpath, packfile); err != nil {
+				return err
+			} else {
+				fmt.Printf("Initialized packfile '%s'\n", filename)
+				return nil
+			}
 		},
 	}
 }

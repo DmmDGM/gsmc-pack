@@ -39,15 +39,13 @@ func MarshalPackfile(packfile Packfile) ([]byte, error) {
 	return json.MarshalIndent(packfile, "", "    ")
 }
 
-func ReadPackfile(srcpath string) (*Packfile, error) {
+func ReadPackfile(srcpath string) (Packfile, error) {
 	data, err := os.ReadFile(srcpath)
 	if err != nil {
-		return nil, err
+		return Packfile{}, err
 	}
 
-	var packfile Packfile
-	err = UnmarshalPackfile(data, &packfile)
-	return &packfile, err
+	return UnmarshalPackfile(data)
 }
 
 func ReinitPackfile(packfile Packfile) Packfile {
@@ -56,8 +54,10 @@ func ReinitPackfile(packfile Packfile) Packfile {
 	return packfile
 }
 
-func UnmarshalPackfile(data []byte, packfile *Packfile) error {
-	return json.Unmarshal(data, packfile)
+func UnmarshalPackfile(data []byte) (Packfile, error) {
+	var packfile Packfile
+	err := json.Unmarshal(data, &packfile)
+	return packfile, err
 }
 
 func WritePackfile(destpath string, packfile Packfile) error {
