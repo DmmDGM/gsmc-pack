@@ -5,14 +5,7 @@ import (
 	"os"
 
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
-	"github.com/dmmdgm/gsmc-pack/modrinth"
 	"github.com/urfave/cli/v3"
-)
-
-var (
-	Registries map[gsmclib.API]gsmclib.Registry = map[gsmclib.API]gsmclib.Registry{
-		gsmclib.ModrinthAPI: modrinth.ModrinthRegistry{},
-	}
 )
 
 func New() *cli.Command {

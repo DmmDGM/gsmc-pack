@@ -2,14 +2,14 @@
     "authors": [
         "DmmD GM"
     ],
-    "description": "My example GSMC Pack.",
+    "description": "This is an example packfile.",
     "environment": {
         "loader": "FABRIC",
-        "shader": "NOSHADER",
-        "version": "26.4"
+        "mcversion": "26.4.1",
+        "shader": "IRIS"
     },
     "id": "example",
-    "name": "Example GSMC Pack",
+    "name": "Example Packfile",
     "packages": {},
     "version": "v0.0.0"
 }

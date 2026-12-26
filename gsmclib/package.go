@@ -14,11 +14,11 @@ func InitPackage() Package {
 	}
 }
 
-func InitUnknownPackage() Package {
+func NewUnknownPackage() Package {
 	return Package{
-		Environment: InitUnknownPolyEnvironment(),
+		Environment: NewUnknownPolyEnvironment(),
 		Types:       []Type{UnknownType},
-		Upstream:    InitUnknownUpstream(),
+		Upstream:    NewUnknownUpstream(),
 	}
 }
 

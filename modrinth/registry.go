@@ -42,7 +42,7 @@ func (registry ModrinthRegistry) FetchPackageFromBinary(data []byte, retries int
 func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmclib.Package, error) {
 	hash, err := gsmclib.HashFileSHA1(srcpath)
 	if err != nil {
-		return "", gsmclib.InitUnknownPackage(), err
+		return "", gsmclib.NewUnknownPackage(), err
 	}
 
 	return registry.FetchPackageFromSHA1(hash, retries)
@@ -51,7 +51,7 @@ func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries in
 func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromSHA1(hash, retries)
 	if err != nil {
-		return "", gsmclib.InitUnknownPackage(), err
+		return "", gsmclib.NewUnknownPackage(), err
 	}
 
 	for _, file := range version.Files {
@@ -61,13 +61,13 @@ func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) 
 		}
 	}
 
-	return "", gsmclib.InitUnknownPackage(), &BadPackageError{}
+	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
 }
 
 func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromVersionID(tag, retries)
 	if err != nil {
-		return "", gsmclib.InitUnknownPackage(), err
+		return "", gsmclib.NewUnknownPackage(), err
 	}
 
 	for _, file := range version.Files {
@@ -83,13 +83,13 @@ func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, re
 		return hash, pkg, nil
 	}
 
-	return "", gsmclib.InitUnknownPackage(), &BadPackageError{}
+	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
 }
 
 func (registry ModrinthRegistry) FetchPackageFromSlugTag(slug string, tag string, retries int) (string, gsmclib.Package, error) {
 	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
 	if err != nil {
-		return "", gsmclib.InitUnknownPackage(), err
+		return "", gsmclib.NewUnknownPackage(), err
 	}
 
 	return registry.FetchPackageFromIDTag(projectID.ID, tag, retries)
@@ -163,33 +163,26 @@ func (registry ModrinthRegistry) FetchVersionFromVersionID(versionID string, ret
 func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID string, environment gsmclib.MonoEnvironment, retries int) ([]VersionObject, error) {
 	query := url.Values{}
 
-	mversions := MapModrinthVersionsFromMCVersions([]gsmclib.MCVersion{environment.MCVersion})
-	if mversions == nil {
-		mversions = []string{}
-	}
-	if value, err := json.Marshal(mversions); err != nil {
-		return nil, err
-	} else {
-		query.Add("game_versions", string(value))
+	mversions := UnmapModrinthVersionsFromMCVersions([]gsmclib.MCVersion{environment.MCVersion})
+	if len(mversions) > 0 {
+		if value, err := json.Marshal(mversions); err == nil {
+			query.Add("game_versions", string(value))
+		}
 	}
 
-	loaders := MapModrinthLoadersFromLoaders([]gsmclib.Loader{environment.Loader})
-	shaders := MapModrinthLoadersFromShaders([]gsmclib.Shader{environment.Shader})
-	mloaders := slices.Concat(loaders, shaders)
-	if mloaders == nil {
-		mloaders = []string{}
-	}
-	if value, err := json.Marshal(mloaders); err != nil {
-		return nil, err
-	} else {
-		query.Add("loaders", string(value))
-	}
-
-	changelog := false
-	if value, err := json.Marshal(changelog); err != nil {
-		return nil, err
-	} else {
+	mchangelog := false
+	if value, err := json.Marshal(mchangelog); err == nil {
 		query.Add("include_changelog", string(value))
+	}
+
+	mloaders := slices.Concat(
+		UnmapModrinthLoadersFromLoaders([]gsmclib.Loader{environment.Loader}),
+		UnmapModrinthLoadersFromShaders([]gsmclib.Shader{environment.Shader}),
+	)
+	if len(mloaders) > 0 {
+		if value, err := json.Marshal(mloaders); err == nil {
+			query.Add("loaders", string(value))
+		}
 	}
 
 	url := url.URL{

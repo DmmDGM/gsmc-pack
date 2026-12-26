@@ -1,6 +1,8 @@
 package gsmclib
 
-import "slices"
+import (
+	"slices"
+)
 
 type MonoEnvironment struct {
 	Loader    Loader    `json:"loader"`
@@ -30,7 +32,7 @@ func InitPolyEnvironment() PolyEnvironment {
 	}
 }
 
-func InitUnknownMonoEnvironment() MonoEnvironment {
+func NewUnknownMonoEnvironment() MonoEnvironment {
 	return MonoEnvironment{
 		Loader:    UnknownLoader,
 		MCVersion: UnknownMCVersion,
@@ -38,7 +40,7 @@ func InitUnknownMonoEnvironment() MonoEnvironment {
 	}
 }
 
-func InitUnknownPolyEnvironment() PolyEnvironment {
+func NewUnknownPolyEnvironment() PolyEnvironment {
 	return PolyEnvironment{
 		Loaders:    []Loader{UnknownLoader},
 		MCVersions: []MCVersion{UnknownMCVersion},

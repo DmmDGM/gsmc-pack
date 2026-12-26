@@ -24,7 +24,7 @@ func InitPackfile() Packfile {
 		Authors:     []string{},
 		Description: "",
 		Environment: InitMonoEnvironment(),
-		ID:          "my-pack",
+		ID:          "packfile",
 		Name:        "",
 		Packages:    map[string]Package{},
 		Version:     "v0.0.0",
@@ -35,10 +35,22 @@ func MarshalPackfile(packfile Packfile) ([]byte, error) {
 	return json.MarshalIndent(packfile, "", "    ")
 }
 
+func NewUnknownPackfile() Packfile {
+	return Packfile{
+		Authors:     []string{},
+		Description: "",
+		Environment: NewUnknownMonoEnvironment(),
+		ID:          "packfile",
+		Name:        "",
+		Packages:    map[string]Package{},
+		Version:     "v0.0.0",
+	}
+}
+
 func ReadPackfile(packfilepath string) (Packfile, error) {
 	data, err := os.ReadFile(packfilepath)
 	if err != nil {
-		return InitPackfile(), err
+		return NewUnknownPackfile(), err
 	}
 
 	return UnmarshalPackfile(data)

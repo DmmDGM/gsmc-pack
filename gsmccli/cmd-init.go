@@ -33,21 +33,21 @@ func InitCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			dirpath, filename := cmd.String("mcdir"), cmd.String("packfile")
-			srcpath := JoinPackfileSrcpath(dirpath, filename)
-			packfile, err := gsmclib.ReadPackfile(srcpath)
+			mcdir, filename := cmd.String("mcdir"), cmd.String("packfile")
+			packfilepath := JoinPackfileSrcpath(mcdir, filename)
+			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			found := err == nil
 
 			if found {
 				if cmd.Bool("new") {
-					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, start over?", srcpath) {
+					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, start over?", packfilepath) {
 						fmt.Println("Initialization canceled.")
 						return nil
 					}
 
 					packfile = gsmclib.InitPackfile()
 				} else {
-					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, reinitialize?", srcpath) {
+					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, reinitialize?", packfilepath) {
 						fmt.Println("Initialization canceled.")
 						return nil
 					}
@@ -68,17 +68,17 @@ func InitCommand() *cli.Command {
 				return nil
 			}
 
-			if !cmd.Bool("yes") && !Confirmf("Write to packfile '%s'?", srcpath) {
+			if !cmd.Bool("yes") && !Confirmf("Write to packfile '%s'?", packfilepath) {
 				fmt.Println("Initialization canceled.")
 				return nil
 			}
 
-			err = gsmclib.WritePackfile(srcpath, packfile)
+			err = gsmclib.WritePackfile(packfilepath, packfile)
 			if err != nil {
 				return err
 			}
 
-			fmt.Printf("Initialized packfile '%s'!\n", srcpath)
+			fmt.Printf("Initialized packfile '%s'!\n", packfilepath)
 			return nil
 		},
 	}

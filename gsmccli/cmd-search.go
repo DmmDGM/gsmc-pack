@@ -27,30 +27,24 @@ func SearchCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			mcdir, filename := cmd.String("mcdir"), cmd.String("packfile")
+			packfilepath := JoinPackfileSrcpath(mcdir, filename)
+			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			if err != nil {
+				return err
+			}
+
 			retries := cmd.Int("retries")
 
 			queries := cmd.StringArgs("queries")
 			total := len(queries)
 
-			dirpath, filename := cmd.String("mcdir"), cmd.String("packfile")
-			srcpath := JoinPackfileSrcpath(dirpath, filename)
-			packfile, err := gsmclib.ReadPackfile(srcpath)
-			if err != nil {
-				return err
-			}
-
 		QueryLoop:
 			for index, query := range queries {
 				api, id, tag, environment := gsmclib.ParseQuery(query)
-
-				var registries map[gsmclib.API]gsmclib.Registry
-				if api == gsmclib.AnyAPI {
-					registries = Registries
-				} else if registry, ok := registries[api]; ok {
-					registries = map[gsmclib.API]gsmclib.Registry{api: registry}
-				}
-
-				if tag != nil {
+				registries := PickRegistries([]gsmclib.API{api})
+				switch true {
+				case tag != nil:
 					for _, registry := range registries {
 						hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries)
 						if err == nil {
@@ -64,20 +58,18 @@ func SearchCommand() *cli.Command {
 							continue QueryLoop
 						}
 					}
-				} else if environment != nil {
+				case environment != nil:
 					populated := environment.PopulateUnknowns(packfile.Environment)
 					for _, registry := range registries {
 						hashes, pkgs, err := registry.FetchPackagesFromIDEnvironment(id, populated, retries)
 						if err == nil && len(hashes) > 0 {
-							hash, pkg := hashes[0], pkgs[hashes[0]]
-							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
 							continue QueryLoop
 						}
 
 						hashes, pkgs, err = registry.FetchPackagesFromSlugEnvironment(id, populated, retries)
 						if err == nil && len(hashes) > 0 {
-							hash, pkg := hashes[0], pkgs[hashes[0]]
-							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
 							continue QueryLoop
 						}
 					}

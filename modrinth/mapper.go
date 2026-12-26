@@ -47,19 +47,6 @@ var (
 	}
 )
 
-func MapModrinthLoadersFromLoaders(loaders []gsmclib.Loader) []string {
-	var mloaders []string
-
-	for _, loader := range loaders {
-		if mloader, ok := LoaderUnmap[loader]; ok {
-			mloaders = append(mloaders, mloader)
-		}
-	}
-
-	slices.Sort(mloaders)
-	return slices.Compact(mloaders)
-}
-
 func MapModrinthLoadersToLoaders(mloaders []string) []gsmclib.Loader {
 	var loaders []gsmclib.Loader
 
@@ -70,20 +57,11 @@ func MapModrinthLoadersToLoaders(mloaders []string) []gsmclib.Loader {
 	}
 
 	slices.Sort(loaders)
-	return slices.Compact(loaders)
-}
-
-func MapModrinthLoadersFromShaders(shaders []gsmclib.Shader) []string {
-	var mloaders []string
-
-	for _, shader := range shaders {
-		if mloader, ok := ShaderUnmap[shader]; ok {
-			mloaders = append(mloaders, mloader)
-		}
+	loaders = slices.Compact(loaders)
+	if len(loaders) == 0 {
+		return []gsmclib.Loader{gsmclib.NoLoader}
 	}
-
-	slices.Sort(mloaders)
-	return slices.Compact(mloaders)
+	return loaders
 }
 
 func MapModrinthLoadersToShaders(mloaders []string) []gsmclib.Shader {
@@ -96,31 +74,39 @@ func MapModrinthLoadersToShaders(mloaders []string) []gsmclib.Shader {
 	}
 
 	slices.Sort(shaders)
-	return slices.Compact(shaders)
+	shaders = slices.Compact(shaders)
+	if len(shaders) == 0 {
+		return []gsmclib.Shader{gsmclib.NoShader}
+	}
+	return shaders
 }
 
 func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
-	var types []gsmclib.Type
+	var pkgtypes []gsmclib.Type
 
 	for _, mloader := range mloaders {
 		if loader, ok := LoaderMap[mloader]; ok {
 			switch true {
 			case loader.IsDatapackLoader():
-				types = append(types, gsmclib.DatapackType)
+				pkgtypes = append(pkgtypes, gsmclib.DatapackType)
 			case loader.IsModLoader():
-				types = append(types, gsmclib.ModType)
+				pkgtypes = append(pkgtypes, gsmclib.ModType)
 			case loader.IsPluginLoader():
-				types = append(types, gsmclib.PluginType)
+				pkgtypes = append(pkgtypes, gsmclib.PluginType)
 			}
 		} else if _, ok := ShaderMap[mloader]; ok {
-			types = append(types, gsmclib.ShaderType)
+			pkgtypes = append(pkgtypes, gsmclib.ShaderType)
 		} else if mloader == ResourcepackType {
-			types = append(types, gsmclib.ResourcepackType)
+			pkgtypes = append(pkgtypes, gsmclib.ResourcepackType)
 		}
 	}
 
-	slices.Sort(types)
-	return slices.Compact(types)
+	slices.Sort(pkgtypes)
+	pkgtypes = slices.Compact(pkgtypes)
+	if len(pkgtypes) == 0 {
+		return []gsmclib.Type{gsmclib.AnyType}
+	}
+	return pkgtypes
 }
 
 func MapModrinthVersionsToMCVersions(mversions []string) []gsmclib.MCVersion {
@@ -133,24 +119,15 @@ func MapModrinthVersionsToMCVersions(mversions []string) []gsmclib.MCVersion {
 	}
 
 	slices.Sort(mcversions)
-	return slices.Compact(mcversions)
-}
-
-func MapModrinthVersionsFromMCVersions(mcversions []gsmclib.MCVersion) []string {
-	var mversions []string
-
-	for _, mcversion := range mcversions {
-		if mcversion != gsmclib.UnknownMCVersion {
-			mversions = append(mversions, string(mcversion))
-		}
+	mcversions = slices.Compact(mcversions)
+	if len(mcversions) == 0 {
+		return []gsmclib.MCVersion{gsmclib.LatestMCVersion}
 	}
-
-	slices.Sort(mversions)
-	return slices.Compact(mversions)
+	return mcversions
 }
 
 func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, gsmclib.Package) {
-	return file.Hashes.SHA1, gsmclib.ReinitPackage(gsmclib.Package{
+	return file.Hashes.SHA1, gsmclib.Package{
 		Environment: gsmclib.PolyEnvironment{
 			Loaders:    MapModrinthLoadersToLoaders(version.Loaders),
 			Shaders:    MapModrinthLoadersToShaders(version.Loaders),
@@ -163,5 +140,48 @@ func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, 
 			Tag: version.ID,
 			URL: file.URL,
 		},
-	})
+	}
+}
+
+func UnmapModrinthLoadersFromLoaders(loaders []gsmclib.Loader) []string {
+	var mloaders []string
+
+	for _, loader := range loaders {
+		if mloader, ok := LoaderUnmap[loader]; ok {
+			mloaders = append(mloaders, mloader)
+		}
+	}
+
+	slices.Sort(mloaders)
+	return slices.Compact(mloaders)
+}
+
+func UnmapModrinthLoadersFromShaders(shaders []gsmclib.Shader) []string {
+	var mloaders []string
+
+	for _, shader := range shaders {
+		if mloader, ok := ShaderUnmap[shader]; ok {
+			mloaders = append(mloaders, mloader)
+		}
+	}
+
+	slices.Sort(mloaders)
+	return slices.Compact(mloaders)
+}
+
+func UnmapModrinthVersionsFromMCVersions(mcversions []gsmclib.MCVersion) []string {
+	var mversions []string
+
+	for _, mcversion := range mcversions {
+		if mcversion != gsmclib.UnknownMCVersion {
+			mversions = append(mversions, string(mcversion))
+		}
+	}
+
+	slices.Sort(mversions)
+	mversions = slices.Compact(mversions)
+	if mversions == nil {
+		return []string{}
+	}
+	return mversions
 }

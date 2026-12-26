@@ -61,7 +61,7 @@ func PrintMissingPackage(title string, index, total int) {
 	Hprintf("", 0, 0, "[%*d/%d] %s\n", padding, index+1, total, title)
 	fmt.Print("\n")
 
-	Hprintf("", 1, 0, "Error: Not Found\n")
+	Hprintf("", 1, 0, "Error: No compatible results.\n")
 
 	fmt.Print("\n")
 }

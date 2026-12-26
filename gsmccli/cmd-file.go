@@ -27,17 +27,17 @@ func FileCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			mcdir, filename := cmd.String("mcdir"), cmd.String("packfile")
+			packfilepath := JoinPackfileSrcpath(mcdir, filename)
+			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			if err != nil {
+				return err
+			}
+
 			retries := cmd.Int("retries")
 
 			files := cmd.StringArgs("files")
 			total := len(files)
-
-			dirpath, filename := cmd.String("mcdir"), cmd.String("packfile")
-			srcpath := JoinPackfileSrcpath(dirpath, filename)
-			packfile, err := gsmclib.ReadPackfile(srcpath)
-			if err != nil {
-				return err
-			}
 
 		FileLoop:
 			for index, file := range files {

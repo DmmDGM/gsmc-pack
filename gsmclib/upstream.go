@@ -16,7 +16,7 @@ func InitUpstream() Upstream {
 	}
 }
 
-func InitUnknownUpstream() Upstream {
+func NewUnknownUpstream() Upstream {
 	return Upstream{
 		API: UnknownAPI,
 		ID:  "",

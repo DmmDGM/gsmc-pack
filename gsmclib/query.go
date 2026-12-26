@@ -38,7 +38,7 @@ func ParseQueryAPI(queryAPI string) API {
 }
 
 func ParseQueryEnvironment(queryEnvironment string) MonoEnvironment {
-	environment := InitUnknownMonoEnvironment()
+	environment := NewUnknownMonoEnvironment()
 
 	if queryEnvironment == "" {
 		return environment
