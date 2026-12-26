@@ -12,7 +12,7 @@
 - [ ] `gsmc-pack list`
 - [ ] `gsmc-pack info <..files>`
 - [x] `gsmc-pack file <..files>`
-- [ ] `gsmc-pack search <..queries>`
+- [x] `gsmc-pack search <..queries>`
 - [ ] `gsmc-pack track <..files> [--dry-run]`
 - [ ] `gsmc-pack trackall [--dry-run]`
 - [ ] `gsmc-pack migrate <--loader=LOADER|--shader=SHADER|--version=VERSION> [--file-only|--package-only] [--dry-run] [--parallel=SIZE]`

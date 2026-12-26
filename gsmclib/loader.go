@@ -1,5 +1,7 @@
 package gsmclib
 
+import "strings"
+
 type Loader string
 
 const (
@@ -24,6 +26,36 @@ const (
 	NoLoader      Loader = "NOLOADER"
 	UnknownLoader Loader = "UNKNOWNLOADER"
 )
+
+func MapStringToLoader(str string) Loader {
+	switch strings.ToUpper(str) {
+	case string(DatapackLoader):
+		return DatapackLoader
+
+	case string(FabricLoader):
+		return FabricLoader
+	case string(ForgeLoader):
+		return ForgeLoader
+	case string(NeoForgeLoader):
+		return NeoForgeLoader
+	case string(QuiltLoader):
+		return QuiltLoader
+
+	case string(BukkitLoader):
+		return BukkitLoader
+	case string(PaperLoader):
+		return PaperLoader
+	case string(PurpurLoader):
+		return PurpurLoader
+	case string(SpigotLoader):
+		return SpigotLoader
+
+	case string(NoLoader):
+		return NoLoader
+	default:
+		return UnknownLoader
+	}
+}
 
 func (loader Loader) IsDatapackLoader() bool {
 	switch loader {

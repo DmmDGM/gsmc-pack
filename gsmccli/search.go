@@ -36,10 +36,10 @@ func SearchCommand() *cli.Command {
 				api, id, tag, environment := gsmclib.ParseQuery(query)
 
 				var registries map[gsmclib.API]gsmclib.Registry
-				if api == nil {
+				if api == gsmclib.AnyAPI {
 					registries = Registries
-				} else {
-					registries = map[gsmclib.API]gsmclib.Registry{*api: Registries[*api]}
+				} else if registry, ok := registries[api]; ok {
+					registries = map[gsmclib.API]gsmclib.Registry{api: registry}
 				}
 
 				if tag != nil {

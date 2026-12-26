@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	ResourcepackEnum = "minecraft"
+	ResourcepackType = "minecraft"
 )
 
 var (
@@ -114,7 +114,7 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 			}
 		} else if _, ok := ShaderMap[mloader]; ok {
 			types = append(types, gsmclib.ShaderType)
-		} else if mloader == ResourcepackEnum {
+		} else if mloader == ResourcepackType {
 			types = append(types, gsmclib.ResourcepackType)
 		}
 	}
@@ -124,7 +124,7 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 }
 
 func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, gsmclib.Package) {
-	return file.Hashes.SHA1, gsmclib.Package{
+	return file.Hashes.SHA1, gsmclib.ReinitPackage(gsmclib.Package{
 		Environment: gsmclib.PolyEnvironment{
 			Loaders:  MapModrinthLoadersToLoaders(version.Loaders),
 			Shaders:  MapModrinthLoadersToShaders(version.Loaders),
@@ -137,7 +137,7 @@ func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, 
 			Tag: version.ID,
 			URL: file.URL,
 		},
-	}
+	})
 }
 
 func SortMinecraftVersions(versions []string) []string {

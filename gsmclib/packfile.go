@@ -23,15 +23,11 @@ func InitPackfile() Packfile {
 	return Packfile{
 		Authors:     []string{},
 		Description: "",
-		Environment: MonoEnvironment{
-			Loader:  NoLoader,
-			Shader:  NoShader,
-			Version: LatestMinecraftVersion,
-		},
-		ID:       "my-pack",
-		Name:     "",
-		Packages: map[string]Package{},
-		Version:  "v0.0.0",
+		Environment: InitMonoEnvironment(),
+		ID:          "my-pack",
+		Name:        "",
+		Packages:    map[string]Package{},
+		Version:     "v0.0.0",
 	}
 }
 
@@ -42,15 +38,19 @@ func MarshalPackfile(packfile Packfile) ([]byte, error) {
 func ReadPackfile(srcpath string) (Packfile, error) {
 	data, err := os.ReadFile(srcpath)
 	if err != nil {
-		return Packfile{}, err
+		return InitPackfile(), err
 	}
 
 	return UnmarshalPackfile(data)
 }
 
 func ReinitPackfile(packfile Packfile) Packfile {
-	// no-op as of right now :333333 (yuh hi this is human written)
-	// could be used in the future for backwards-compatibility tho
+	packfile.Environment = ReinitMonoEnvironment(packfile.Environment)
+
+	for hash, pkg := range packfile.Packages {
+		packfile.Packages[hash] = ReinitPackage(pkg)
+	}
+
 	return packfile
 }
 

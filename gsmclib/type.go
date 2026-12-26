@@ -1,5 +1,7 @@
 package gsmclib
 
+import "strings"
+
 type Type string
 
 const (
@@ -9,3 +11,28 @@ const (
 	ResourcepackType Type = "RESOURCEPACK"
 	ShaderType       Type = "SHADER"
 )
+
+const (
+	AnyType     Type = "ANYTYPE"
+	UnknownType Type = "UNKNOWNTYPE"
+)
+
+func MapStringToType(str string) Type {
+	switch strings.ToUpper(str) {
+	case string(DatapackLoader):
+		return DatapackType
+	case string(ModType):
+		return ModType
+	case string(PluginType):
+		return PluginType
+	case string(ResourcepackType):
+		return ResourcepackType
+	case string(ShaderType):
+		return ShaderType
+
+	case string(AnyType), "*":
+		return AnyType
+	default:
+		return UnknownType
+	}
+}

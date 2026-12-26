@@ -42,7 +42,7 @@ func (registry ModrinthRegistry) FetchPackageFromBinary(data []byte, retries int
 func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmclib.Package, error) {
 	hash, err := SHA1HashFile(srcpath)
 	if err != nil {
-		return "", gsmclib.Package{}, err
+		return "", gsmclib.InitUnknownPackage(), err
 	}
 
 	return registry.FetchPackageFromSHA1(hash, retries)
@@ -51,7 +51,7 @@ func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries in
 func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromSHA1(hash, retries)
 	if err != nil {
-		return "", gsmclib.Package{}, err
+		return "", gsmclib.InitUnknownPackage(), err
 	}
 
 	for _, file := range version.Files {
@@ -61,13 +61,13 @@ func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) 
 		}
 	}
 
-	return "", gsmclib.Package{}, &BadPackageError{}
+	return "", gsmclib.InitUnknownPackage(), &BadPackageError{}
 }
 
 func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromVersionID(tag, retries)
 	if err != nil {
-		return "", gsmclib.Package{}, err
+		return "", gsmclib.InitUnknownPackage(), err
 	}
 
 	for _, file := range version.Files {
@@ -83,13 +83,13 @@ func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, re
 		return hash, pkg, nil
 	}
 
-	return "", gsmclib.Package{}, &BadPackageError{}
+	return "", gsmclib.InitUnknownPackage(), &BadPackageError{}
 }
 
 func (registry ModrinthRegistry) FetchPackageFromSlugTag(slug string, tag string, retries int) (string, gsmclib.Package, error) {
 	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
 	if err != nil {
-		return "", gsmclib.Package{}, err
+		return "", gsmclib.InitUnknownPackage(), err
 	}
 
 	return registry.FetchPackageFromIDTag(projectID.ID, tag, retries)
@@ -102,7 +102,7 @@ func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, envir
 	}
 
 	var hashes []string
-	pkgs := make(map[string]gsmclib.Package)
+	pkgs := map[string]gsmclib.Package{}
 
 VersionLoop:
 	for _, version := range versions {
@@ -174,7 +174,7 @@ func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID
 	shaders := MapModrinthLoadersFromShaders([]gsmclib.Shader{environment.Shader})
 	mloaders := slices.Concat(loaders, shaders)
 	if mloaders == nil {
-		mloaders = make([]string, 0)
+		mloaders = []string{}
 	}
 	if value, err := json.Marshal(mloaders); err != nil {
 		return nil, err

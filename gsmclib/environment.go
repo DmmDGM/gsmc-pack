@@ -19,7 +19,23 @@ const (
 	UnknownMinecraftVersion string = "UNKNOWNVERSION"
 )
 
-func NewUnknownEnvironment() MonoEnvironment {
+func InitMonoEnvironment() MonoEnvironment {
+	return MonoEnvironment{
+		Loader:  NoLoader,
+		Shader:  NoShader,
+		Version: LatestMinecraftVersion,
+	}
+}
+
+func InitPolyEnvironment() PolyEnvironment {
+	return PolyEnvironment{
+		Loaders:  []Loader{NoLoader},
+		Shaders:  []Shader{NoShader},
+		Versions: []string{LatestMinecraftVersion},
+	}
+}
+
+func InitUnknownMonoEnvironment() MonoEnvironment {
 	return MonoEnvironment{
 		Loader:  UnknownLoader,
 		Shader:  UnknownShader,
@@ -27,12 +43,88 @@ func NewUnknownEnvironment() MonoEnvironment {
 	}
 }
 
+func InitUnknownPolyEnvironment() PolyEnvironment {
+	return PolyEnvironment{
+		Loaders:  []Loader{UnknownLoader},
+		Shaders:  []Shader{UnknownShader},
+		Versions: []string{UnknownMinecraftVersion},
+	}
+}
+
+func MapStringToVersion(str string) string {
+	if str == "" {
+		return UnknownMinecraftVersion
+	}
+
+	return str
+}
+
+func ReinitMonoEnvironment(environment MonoEnvironment) MonoEnvironment {
+	if MapStringToLoader(string(environment.Loader)) == UnknownLoader {
+		environment.Loader = NoLoader
+	}
+
+	if MapStringToShader(string(environment.Shader)) == UnknownShader {
+		environment.Shader = NoShader
+	}
+
+	if MapStringToVersion(environment.Version) == UnknownMinecraftVersion {
+		environment.Version = LatestMinecraftVersion
+	}
+
+	return environment
+}
+
+func ReinitPolyEnvironment(environment PolyEnvironment) PolyEnvironment {
+	var loaders []Loader
+	for _, loader := range environment.Loaders {
+		if MapStringToLoader(string(loader)) != UnknownLoader {
+			loaders = append(loaders, loader)
+		}
+	}
+	if len(loaders) > 0 {
+		environment.Loaders = loaders
+	} else {
+		environment.Loaders = []Loader{NoLoader}
+	}
+
+	var shaders []Shader
+	for _, shader := range environment.Shaders {
+		if MapStringToShader(string(shader)) != UnknownShader {
+			shaders = append(shaders, shader)
+		}
+	}
+	if len(shaders) > 0 {
+		environment.Shaders = shaders
+	} else {
+		environment.Shaders = []Shader{NoShader}
+	}
+
+	var versions []string
+	for _, version := range environment.Versions {
+		if MapStringToVersion(version) != UnknownMinecraftVersion {
+			versions = append(versions, version)
+		}
+	}
+	if len(versions) > 0 {
+		environment.Versions = versions
+	} else {
+		environment.Versions = []string{LatestMinecraftVersion}
+	}
+
+	return environment
+}
+
 func (environment MonoEnvironment) IsCompatibleWithLoaders(loaders []Loader) bool {
+	if environment.Loader == UnknownLoader {
+		return false
+	}
+
 	if slices.Contains(loaders, environment.Loader) {
 		return true
 	}
 
-	if len(loaders) == 0 {
+	if slices.Contains(loaders, NoLoader) {
 		return true
 	}
 
@@ -56,11 +148,15 @@ func (environment MonoEnvironment) IsCompatibleWithPolyEnvironment(polyenvironme
 }
 
 func (environment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) bool {
+	if environment.Shader == UnknownShader {
+		return false
+	}
+
 	if slices.Contains(shaders, environment.Shader) {
 		return true
 	}
 
-	if len(shaders) == 0 {
+	if slices.Contains(shaders, NoShader) {
 		return true
 	}
 
@@ -68,7 +164,15 @@ func (environment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) boo
 }
 
 func (environment MonoEnvironment) IsCompatibleWithVersions(versions []string) bool {
-	return slices.Contains(versions, environment.Version)
+	if environment.Version == UnknownMinecraftVersion {
+		return false
+	}
+
+	if slices.Contains(versions, environment.Version) {
+		return true
+	}
+
+	return false
 }
 
 func (environment MonoEnvironment) PopulateUnknowns(fallback MonoEnvironment) MonoEnvironment {
@@ -88,7 +192,7 @@ func (environment MonoEnvironment) PopulateUnknowns(fallback MonoEnvironment) Mo
 }
 
 func (environment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loader {
-	if slices.Contains(loaders, environment.Loader) {
+	if environment.IsCompatibleWithLoaders(loaders) {
 		return environment.Loader
 	}
 
@@ -100,7 +204,7 @@ func (environment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loade
 }
 
 func (environment MonoEnvironment) WhichCompatibleShader(shaders []Shader) Shader {
-	if slices.Contains(shaders, environment.Shader) {
+	if environment.IsCompatibleWithShaders(shaders) {
 		return environment.Shader
 	}
 
@@ -112,7 +216,7 @@ func (environment MonoEnvironment) WhichCompatibleShader(shaders []Shader) Shade
 }
 
 func (environment MonoEnvironment) WhichCompatibleVersion(versions []string) string {
-	if slices.Contains(versions, environment.Version) {
+	if environment.IsCompatibleWithVersions(versions) {
 		return environment.Version
 	}
 
