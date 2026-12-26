@@ -2,20 +2,20 @@
 
 ## Roadmap
 
-- [x] `gsmc-pack init [--dry]`
-- [ ] `gsmc-pack sync [--dry] [--parallel=SIZE]`
-- [ ] `gsmc-pack add <..queries> [--body|--head] [--dry] [--parallel=SIZE]`
-- [ ] `gsmc-pack update [..packages] [--body|--head] [--dry] [--parallel=SIZE]`
-- [ ] `gsmc-pack test [..packages] [--verbose]`
-- [ ] `gsmc-pack remove <..packages> [--body|--head] [--dry]`
-- [ ] `gsmc-pack stat [--verbose]`
-- [ ] `gsmc-pack list [--verbose]`
-- [ ] `gsmc-pack info <..files> [--verbose]`
-- [ ] `gsmc-pack file <..files> [--verbose]`
-- [ ] `gsmc-pack search <..queries> [--verbose]`
-- [ ] `gsmc-pack track <..files> [--dry]`
-- [ ] `gsmc-pack trackall [--dry]`
-- [ ] `gsmc-pack migrate <--loader=LOADER|--shader=SHADER|--version=VERSION> [--body|--head] [--dry] [--parallel=SIZE]`
+- [x] `gsmc-pack init [--dry-run]`
+- [ ] `gsmc-pack sync [--dry-run] [--parallel=SIZE]`
+- [ ] `gsmc-pack add <..queries> [--file-only|--package-only] [--dry-run] [--parallel=SIZE]`
+- [ ] `gsmc-pack update [..packages] [--file-only|--package-only] [--dry-run] [--parallel=SIZE]`
+- [ ] `gsmc-pack test [..packages]`
+- [ ] `gsmc-pack remove <..packages> [--file-only|--package-only] [--dry-run]`
+- [ ] `gsmc-pack stat`
+- [ ] `gsmc-pack list`
+- [ ] `gsmc-pack info <..files>`
+- [x] `gsmc-pack file <..files>`
+- [ ] `gsmc-pack search <..queries>`
+- [ ] `gsmc-pack track <..files> [--dry-run]`
+- [ ] `gsmc-pack trackall [--dry-run]`
+- [ ] `gsmc-pack migrate <--loader=LOADER|--shader=SHADER|--version=VERSION> [--file-only|--package-only] [--dry-run] [--parallel=SIZE]`
 - [ ] `gsmc-pack cache [--reset|--prune=DAYS]`
 
 ## notepad
