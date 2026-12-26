@@ -1,4 +1,4 @@
-package modrinth
+package gsmclib
 
 import (
 	"crypto/sha1"
@@ -7,12 +7,12 @@ import (
 	"os"
 )
 
-func SHA1HashBinary(data []byte) string {
+func HashBinarySHA1(data []byte) string {
 	hash := sha1.Sum(data)
 	return hex.EncodeToString(hash[:])
 }
 
-func SHA1HashFile(srcpath string) (string, error) {
+func HashFileSHA1(srcpath string) (string, error) {
 	file, err := os.Open(srcpath)
 	if err != nil {
 		return "", err

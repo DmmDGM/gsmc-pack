@@ -34,13 +34,13 @@ type VersionObject struct {
 }
 
 func (registry ModrinthRegistry) FetchPackageFromBinary(data []byte, retries int) (string, gsmclib.Package, error) {
-	hash := SHA1HashBinary(data)
+	hash := gsmclib.HashBinarySHA1(data)
 
 	return registry.FetchPackageFromSHA1(hash, retries)
 }
 
 func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmclib.Package, error) {
-	hash, err := SHA1HashFile(srcpath)
+	hash, err := gsmclib.HashFileSHA1(srcpath)
 	if err != nil {
 		return "", gsmclib.InitUnknownPackage(), err
 	}
@@ -163,8 +163,11 @@ func (registry ModrinthRegistry) FetchVersionFromVersionID(versionID string, ret
 func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID string, environment gsmclib.MonoEnvironment, retries int) ([]VersionObject, error) {
 	query := url.Values{}
 
-	mcversion := []string{environment.Version}
-	if value, err := json.Marshal(mcversion); err != nil {
+	mversions := MapModrinthVersionsFromMCVersions([]gsmclib.MCVersion{environment.MCVersion})
+	if mversions == nil {
+		mversions = []string{}
+	}
+	if value, err := json.Marshal(mversions); err != nil {
 		return nil, err
 	} else {
 		query.Add("game_versions", string(value))

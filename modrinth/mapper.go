@@ -123,12 +123,38 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 	return slices.Compact(types)
 }
 
+func MapModrinthVersionsToMCVersions(mversions []string) []gsmclib.MCVersion {
+	var mcversions []gsmclib.MCVersion
+
+	for _, mversion := range mversions {
+		if mcversion := gsmclib.MapStringToMCVersion(mversion); mcversion != gsmclib.UnknownMCVersion {
+			mcversions = append(mcversions, mcversion)
+		}
+	}
+
+	slices.Sort(mcversions)
+	return slices.Compact(mcversions)
+}
+
+func MapModrinthVersionsFromMCVersions(mcversions []gsmclib.MCVersion) []string {
+	var mversions []string
+
+	for _, mcversion := range mcversions {
+		if mcversion != gsmclib.UnknownMCVersion {
+			mversions = append(mversions, string(mcversion))
+		}
+	}
+
+	slices.Sort(mversions)
+	return slices.Compact(mversions)
+}
+
 func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, gsmclib.Package) {
 	return file.Hashes.SHA1, gsmclib.ReinitPackage(gsmclib.Package{
 		Environment: gsmclib.PolyEnvironment{
-			Loaders:  MapModrinthLoadersToLoaders(version.Loaders),
-			Shaders:  MapModrinthLoadersToShaders(version.Loaders),
-			Versions: SortMinecraftVersions(version.GameVersions),
+			Loaders:    MapModrinthLoadersToLoaders(version.Loaders),
+			Shaders:    MapModrinthLoadersToShaders(version.Loaders),
+			MCVersions: MapModrinthVersionsToMCVersions(version.GameVersions),
 		},
 		Types: MapModrinthLoadersToTypes(version.Loaders),
 		Upstream: gsmclib.Upstream{
@@ -138,9 +164,4 @@ func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, 
 			URL: file.URL,
 		},
 	})
-}
-
-func SortMinecraftVersions(versions []string) []string {
-	slices.Sort(versions)
-	return slices.Compact(versions)
 }

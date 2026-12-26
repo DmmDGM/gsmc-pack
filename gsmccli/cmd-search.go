@@ -54,13 +54,13 @@ func SearchCommand() *cli.Command {
 					for _, registry := range registries {
 						hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries)
 						if err == nil {
-							PrintTitledPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 
 						hash, pkg, err = registry.FetchPackageFromSlugTag(id, *tag, retries)
 						if err == nil {
-							PrintTitledPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 					}
@@ -70,20 +70,20 @@ func SearchCommand() *cli.Command {
 						hashes, pkgs, err := registry.FetchPackagesFromIDEnvironment(id, populated, retries)
 						if err == nil && len(hashes) > 0 {
 							hash, pkg := hashes[0], pkgs[hashes[0]]
-							PrintTitledPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 
 						hashes, pkgs, err = registry.FetchPackagesFromSlugEnvironment(id, populated, retries)
 						if err == nil && len(hashes) > 0 {
 							hash, pkg := hashes[0], pkgs[hashes[0]]
-							PrintTitledPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 					}
 				}
 
-				PrintTitledMissingPackage(query, index, total)
+				PrintMissingPackage(query, index, total)
 			}
 
 			return nil

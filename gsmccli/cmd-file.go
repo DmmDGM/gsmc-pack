@@ -44,12 +44,12 @@ func FileCommand() *cli.Command {
 				for _, registry := range Registries {
 					hash, pkg, err := registry.FetchPackageFromFile(file, retries)
 					if err == nil {
-						PrintTitledPackage(file, index, total, hash, pkg, packfile.Environment)
+						PrintPackage(file, index, total, hash, pkg, packfile.Environment)
 						continue FileLoop
 					}
 				}
 
-				PrintTitledMissingPackage(file, index, total)
+				PrintMissingPackage(file, index, total)
 			}
 
 			return nil
