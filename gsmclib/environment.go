@@ -15,8 +15,17 @@ type PolyEnvironment struct {
 }
 
 const (
-	LatestMinecraftVersion string = "26.4"
+	LatestMinecraftVersion  string = "26.4"
+	UnknownMinecraftVersion string = "UNKNOWNVERSION"
 )
+
+func NewUnknownEnvironment() MonoEnvironment {
+	return MonoEnvironment{
+		Loader:  UnknownLoader,
+		Shader:  UnknownShader,
+		Version: UnknownMinecraftVersion,
+	}
+}
 
 func (environment MonoEnvironment) IsCompatibleWithLoaders(loaders []Loader) bool {
 	if slices.Contains(loaders, environment.Loader) {
@@ -60,6 +69,22 @@ func (environment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) boo
 
 func (environment MonoEnvironment) IsCompatibleWithVersions(versions []string) bool {
 	return slices.Contains(versions, environment.Version)
+}
+
+func (environment MonoEnvironment) PopulateUnknowns(fallback MonoEnvironment) MonoEnvironment {
+	if environment.Loader == UnknownLoader {
+		environment.Loader = fallback.Loader
+	}
+
+	if environment.Shader == UnknownShader {
+		environment.Shader = fallback.Shader
+	}
+
+	if environment.Version == UnknownMinecraftVersion {
+		environment.Version = fallback.Version
+	}
+
+	return environment
 }
 
 func (environment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loader {

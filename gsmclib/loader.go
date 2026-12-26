@@ -21,7 +21,8 @@ const (
 )
 
 const (
-	NoLoader Loader = "NOLOADER"
+	NoLoader      Loader = "NOLOADER"
+	UnknownLoader Loader = "UNKNOWNLOADER"
 )
 
 func (loader Loader) IsDatapackLoader() bool {

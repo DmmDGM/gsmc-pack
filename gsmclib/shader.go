@@ -8,5 +8,6 @@ const (
 )
 
 const (
-	NoShader Shader = "NOSHADER"
+	NoShader      Shader = "NOSHADER"
+	UnknownShader Shader = "UNKNOWNSHADER"
 )

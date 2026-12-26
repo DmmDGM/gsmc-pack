@@ -86,6 +86,15 @@ func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, re
 	return "", gsmclib.Package{}, &BadPackageError{}
 }
 
+func (registry ModrinthRegistry) FetchPackageFromSlugTag(slug string, tag string, retries int) (string, gsmclib.Package, error) {
+	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
+	if err != nil {
+		return "", gsmclib.Package{}, err
+	}
+
+	return registry.FetchPackageFromIDTag(projectID.ID, tag, retries)
+}
+
 func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
 	versions, err := registry.FetchVersionsFromProjectIDEnvironment(id, environment, retries)
 	if err != nil {
@@ -95,14 +104,14 @@ func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, envir
 	var hashes []string
 	pkgs := make(map[string]gsmclib.Package)
 
-Versions:
+VersionLoop:
 	for _, version := range versions {
 		for _, file := range version.Files {
 			if file.Primary {
 				hash, pkg := MapVersionObjectToPackage(version, file)
 				hashes = append(hashes, hash)
 				pkgs[hash] = pkg
-				continue Versions
+				continue VersionLoop
 			}
 		}
 
@@ -111,7 +120,7 @@ Versions:
 			hash, pkg := MapVersionObjectToPackage(version, file)
 			hashes = append(hashes, hash)
 			pkgs[hash] = pkg
-			continue Versions
+			continue VersionLoop
 		}
 	}
 

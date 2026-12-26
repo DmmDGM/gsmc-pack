@@ -24,6 +24,27 @@ var (
 	UserAgent = fmt.Sprintf("dmmdgm/gsmc-pack/%s (dmmdgm@dmmdgm.dev)", gsmclib.BuildVersion)
 )
 
+func NewGetRequest(url string) (*http.Request, error) {
+	request, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	request.Header = http.Header{
+		"User-Agent": {UserAgent},
+	}
+
+	return request, nil
+}
+
+func NewGetSession(url string) Session {
+	return Session{
+		NewRequest: func() (*http.Request, error) {
+			return NewGetRequest(url)
+		},
+	}
+}
+
 func (session Session) DoUnmarshalJSONWithRetries(retries int, data any) error {
 	response, err := session.DoWithRetries(retries)
 	if err != nil {
@@ -83,26 +104,5 @@ func (session Session) DoWithRetries(retries int) (*http.Response, error) {
 
 	return nil, &RatelimitError{
 		Retries: retries,
-	}
-}
-
-func NewGetRequest(url string) (*http.Request, error) {
-	request, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	request.Header = http.Header{
-		"User-Agent": {UserAgent},
-	}
-
-	return request, nil
-}
-
-func NewGetSession(url string) Session {
-	return Session{
-		NewRequest: func() (*http.Request, error) {
-			return NewGetRequest(url)
-		},
 	}
 }
