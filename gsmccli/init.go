@@ -68,6 +68,11 @@ func InitCommand() *cli.Command {
 				return nil
 			}
 
+			if !cmd.Bool("yes") && !Confirmf("Write to packfile '%s'?", srcpath) {
+				fmt.Println("Initialization canceled.")
+				return nil
+			}
+
 			err = gsmclib.WritePackfile(srcpath, packfile)
 			if err != nil {
 				return err
