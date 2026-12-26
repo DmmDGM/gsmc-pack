@@ -11,6 +11,14 @@ func SearchCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "search",
 		Usage: "Finds a package in online registries from a search query",
+		Flags: []cli.Flag{
+			&cli.IntFlag{
+				Name:    "retries",
+				Aliases: []string{"r"},
+				Value:   5,
+				Usage:   "ratelimit retries",
+			},
+		},
 		Arguments: []cli.Argument{
 			&cli.StringArgs{
 				Name: "queries",

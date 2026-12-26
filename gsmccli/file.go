@@ -11,6 +11,14 @@ func FileCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "file",
 		Usage: "Finds a package in online registries from an existing package file",
+		Flags: []cli.Flag{
+			&cli.IntFlag{
+				Name:    "retries",
+				Aliases: []string{"r"},
+				Value:   5,
+				Usage:   "ratelimit retries",
+			},
+		},
 		Arguments: []cli.Argument{
 			&cli.StringArgs{
 				Name: "files",

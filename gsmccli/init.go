@@ -2,7 +2,9 @@ package gsmccli
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
 
@@ -31,6 +33,47 @@ func InitCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			dirpath, filename := cmd.String("mcdir"), cmd.String("packfile")
+			srcpath := JoinPackfileSrcpath(dirpath, filename)
+			packfile, err := gsmclib.ReadPackfile(srcpath)
+			found := err == nil
+
+			if found {
+				if cmd.Bool("new") {
+					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, start over?", srcpath) {
+						fmt.Println("Initialization canceled.")
+						return nil
+					}
+
+					packfile = gsmclib.InitPackfile()
+				} else {
+					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, reinitialize?", srcpath) {
+						fmt.Println("Initialization canceled.")
+						return nil
+					}
+
+					packfile = gsmclib.ReinitPackfile(packfile)
+				}
+			} else {
+				packfile = gsmclib.InitPackfile()
+			}
+
+			if cmd.Bool("dry") {
+				data, err := gsmclib.MarshalPackfile(packfile)
+				if err != nil {
+					return err
+				}
+
+				fmt.Println(string(data))
+				return nil
+			}
+
+			err = gsmclib.WritePackfile(srcpath, packfile)
+			if err != nil {
+				return err
+			}
+
+			fmt.Printf("Initialized packfile '%s'!\n", srcpath)
 			return nil
 		},
 	}

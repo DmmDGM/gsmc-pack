@@ -19,6 +19,19 @@ var (
 	}
 )
 
+func Confirmf(format string, args ...any) bool {
+	fmt.Printf(fmt.Sprintf("%s [y/N] ", format), args...)
+
+	var confirmation string
+	fmt.Scanln(&confirmation)
+	switch strings.ToUpper(confirmation) {
+	case "Y", "YES", "T", "TRUE", "1":
+		return true
+	default:
+		return false
+	}
+}
+
 func Hprintf(header string, indent, padding int, format string, args ...any) {
 	Hprinth(header, indent, padding)
 
@@ -113,18 +126,6 @@ func New() *cli.Command {
 				Aliases: []string{"p"},
 				Value:   gsmclib.DefaultPackfileFilename,
 				Usage:   "packfile filepath",
-			},
-			&cli.IntFlag{
-				Name:    "parallel",
-				Aliases: []string{"l"},
-				Value:   3,
-				Usage:   "parallel downloads",
-			},
-			&cli.IntFlag{
-				Name:    "retries",
-				Aliases: []string{"r"},
-				Value:   5,
-				Usage:   "ratelimit retries",
 			},
 		},
 		Commands: []*cli.Command{
