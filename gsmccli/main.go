@@ -143,7 +143,6 @@ func New() *cli.Command {
 			TrackCommand(),
 			TrackallCommand(),
 			MigrateCommand(),
-			CacheCommand(),
 		},
 		UseShortOptionHandling: true,
 	}
