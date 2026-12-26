@@ -18,7 +18,7 @@ func MapStringToAPI(str string) API {
 	switch strings.ToUpper(str) {
 	case string(CurseForgeAPI):
 		return CurseForgeAPI
-	case string(ModType):
+	case string(ModrinthAPI):
 		return ModrinthAPI
 
 	case string(AnyAPI), "*":
