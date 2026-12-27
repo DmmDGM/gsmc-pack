@@ -27,3 +27,11 @@ func MapStringToShader(str string) Shader {
 		return UnknownShader
 	}
 }
+
+func (shader Shader) Otherwise(fallback Shader) Shader {
+	if shader == UnknownShader {
+		return fallback
+	}
+
+	return shader
+}

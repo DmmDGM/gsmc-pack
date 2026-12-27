@@ -132,22 +132,6 @@ func (environment MonoEnvironment) IsCompatibleWithMCVersions(mcversions []MCVer
 	return false
 }
 
-func (environment MonoEnvironment) IsCompatibleWithPolyEnvironment(polyenvironment PolyEnvironment) bool {
-	if !environment.IsCompatibleWithLoaders(polyenvironment.Loaders) {
-		return false
-	}
-
-	if !environment.IsCompatibleWithMCVersions(polyenvironment.MCVersions) {
-		return false
-	}
-
-	if !environment.IsCompatibleWithShaders(polyenvironment.Shaders) {
-		return false
-	}
-
-	return true
-}
-
 func (environment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) bool {
 	if environment.Shader == UnknownShader {
 		return false
@@ -164,24 +148,8 @@ func (environment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) boo
 	return false
 }
 
-func (environment MonoEnvironment) PopulateUnknowns(fallback MonoEnvironment) MonoEnvironment {
-	if environment.Loader == UnknownLoader {
-		environment.Loader = fallback.Loader
-	}
-
-	if environment.MCVersion == UnknownMCVersion {
-		environment.MCVersion = fallback.MCVersion
-	}
-
-	if environment.Shader == UnknownShader {
-		environment.Shader = fallback.Shader
-	}
-
-	return environment
-}
-
 func (environment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loader {
-	if environment.IsCompatibleWithLoaders(loaders) {
+	if slices.Contains(loaders, environment.Loader) {
 		return environment.Loader
 	}
 
@@ -193,7 +161,7 @@ func (environment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loade
 }
 
 func (environment MonoEnvironment) WhichCompatibleMCVersion(mcversions []MCVersion) MCVersion {
-	if environment.IsCompatibleWithMCVersions(mcversions) {
+	if slices.Contains(mcversions, environment.MCVersion) {
 		return environment.MCVersion
 	}
 
@@ -205,7 +173,7 @@ func (environment MonoEnvironment) WhichCompatibleMCVersion(mcversions []MCVersi
 }
 
 func (environment MonoEnvironment) WhichCompatibleShader(shaders []Shader) Shader {
-	if environment.IsCompatibleWithShaders(shaders) {
+	if slices.Contains(shaders, environment.Shader) {
 		return environment.Shader
 	}
 

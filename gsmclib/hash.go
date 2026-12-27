@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"io"
 	"os"
+	"path/filepath"
 )
 
 func HashBinarySHA1(data []byte) string {
@@ -22,4 +23,24 @@ func HashFileSHA1(srcpath string) (string, error) {
 	hash := sha1.New()
 	_, err = io.Copy(hash, file)
 	return hex.EncodeToString(hash.Sum(nil)), err
+}
+
+func ReadDirFileSHA1s(dirpath string) map[string]string {
+	entries, err := os.ReadDir(dirpath)
+	if err != nil {
+		return nil
+	}
+
+	directory := map[string]string{}
+	for _, entry := range entries {
+		entrypath := filepath.Join(dirpath, entry.Name())
+		hash, err := HashFileSHA1(entrypath)
+		if err != nil {
+			continue
+		}
+
+		directory[entrypath] = hash
+	}
+
+	return directory
 }

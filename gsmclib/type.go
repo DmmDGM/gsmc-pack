@@ -36,3 +36,11 @@ func MapStringToType(str string) Type {
 		return UnknownType
 	}
 }
+
+func (pkgtype Type) Otherwise(fallback Type) Type {
+	if pkgtype == UnknownType {
+		return fallback
+	}
+
+	return pkgtype
+}

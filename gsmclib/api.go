@@ -27,3 +27,11 @@ func MapStringToAPI(str string) API {
 		return UnknownAPI
 	}
 }
+
+func (api API) Otherwise(fallback API) API {
+	if api == UnknownAPI {
+		return fallback
+	}
+
+	return api
+}

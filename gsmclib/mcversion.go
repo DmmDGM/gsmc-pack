@@ -14,3 +14,11 @@ func MapStringToMCVersion(str string) MCVersion {
 
 	return MCVersion(str)
 }
+
+func (mcversion MCVersion) Otherwise(fallback MCVersion) MCVersion {
+	if mcversion == UnknownMCVersion {
+		return fallback
+	}
+
+	return mcversion
+}

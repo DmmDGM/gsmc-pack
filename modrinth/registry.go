@@ -78,8 +78,7 @@ func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, re
 	}
 
 	if len(version.Files) > 0 {
-		file := version.Files[0]
-		hash, pkg := MapVersionObjectToPackage(version, file)
+		hash, pkg := MapVersionObjectToPackage(version, version.Files[0])
 		return hash, pkg, nil
 	}
 
@@ -116,8 +115,7 @@ VersionLoop:
 		}
 
 		if len(version.Files) > 0 {
-			file := version.Files[0]
-			hash, pkg := MapVersionObjectToPackage(version, file)
+			hash, pkg := MapVersionObjectToPackage(version, version.Files[0])
 			hashes = append(hashes, hash)
 			pkgs[hash] = pkg
 			continue VersionLoop

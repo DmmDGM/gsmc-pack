@@ -12,6 +12,13 @@ func FileCommand() *cli.Command {
 		Name:  "file",
 		Usage: "Finds a package in online registries from an existing package file",
 		Flags: []cli.Flag{
+			&cli.StringFlag{
+				Name:        "api",
+				Aliases:     []string{"A"},
+				Value:       string(gsmclib.UnknownAPI),
+				Usage:       "api override",
+				HideDefault: true,
+			},
 			&cli.IntFlag{
 				Name:    "retries",
 				Aliases: []string{"r"},
@@ -27,8 +34,10 @@ func FileCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			mcdir, filename := cmd.String("mcdir"), cmd.String("packfile")
-			packfilepath := JoinPackfileSrcpath(mcdir, filename)
+			overrideAPI := gsmclib.MapStringToAPI(cmd.String("api"))
+
+			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
+			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			if err != nil {
 				return err
@@ -39,9 +48,11 @@ func FileCommand() *cli.Command {
 			files := cmd.StringArgs("files")
 			total := len(files)
 
+			registries := PickRegistries([]gsmclib.API{overrideAPI})
+
 		FileLoop:
 			for index, file := range files {
-				for _, registry := range Registries {
+				for _, registry := range registries {
 					hash, pkg, err := registry.FetchPackageFromFile(file, retries)
 					if err == nil {
 						PrintPackage(file, index, total, hash, pkg, packfile.Environment)

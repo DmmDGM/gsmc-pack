@@ -1,65 +1,43 @@
 package gsmclib
 
 import (
-	"os"
 	"path"
-	"path/filepath"
 )
 
 const (
-	ClientDatapackDirpath      string = "datapacks"
-	ClientModsDirpath          string = "mods"
-	ClientPluginsDirpath       string = "plugins"
-	ClientResourcepacksDirpath string = "resourcepacks"
-	ClientShaderpacksDirpath   string = "shaderpacks"
+	InstanceDatapackDirpath      string = "datapacks"
+	InstanceModsDirpath          string = "mods"
+	InstancePluginsDirpath       string = "plugins"
+	InstanceResourcepacksDirpath string = "resourcepacks"
+	InstanceShaderpacksDirpath   string = "shaderpacks"
 )
 
-func ScanClientDatapacks(mcdir string) map[string]string {
-	return ScanDirectory(path.Join(mcdir, ClientDatapackDirpath))
-}
-
-func ScanClientInstance(mcdir string) map[Type]map[string]string {
+func ScanInstance(mcdir string) map[Type]map[string]string {
 	return map[Type]map[string]string{
-		DatapackType:     ScanClientDatapacks(mcdir),
-		ModType:          ScanClientMods(mcdir),
-		PluginType:       ScanClientPlugins(mcdir),
-		ResourcepackType: ScanClientResourcepacks(mcdir),
-		ShaderType:       ScanClientShaderpacks(mcdir),
+		DatapackType:     ScanInstanceDatapacks(mcdir),
+		ModType:          ScanInstanceMods(mcdir),
+		PluginType:       ScanInstancePlugins(mcdir),
+		ResourcepackType: ScanInstanceResourcepacks(mcdir),
+		ShaderType:       ScanInstanceShaderpacks(mcdir),
 	}
 }
 
-func ScanClientMods(mcdir string) map[string]string {
-	return ScanDirectory(path.Join(mcdir, ClientModsDirpath))
+func ScanInstanceDatapacks(mcdir string) map[string]string {
+	return ReadDirFileSHA1s(path.Join(mcdir, InstanceDatapackDirpath))
 }
 
-func ScanClientPlugins(mcdir string) map[string]string {
-	return ScanDirectory(path.Join(mcdir, ClientPluginsDirpath))
+func ScanInstanceMods(mcdir string) map[string]string {
+	return ReadDirFileSHA1s(path.Join(mcdir, InstanceModsDirpath))
 }
 
-func ScanClientResourcepacks(mcdir string) map[string]string {
-	return ScanDirectory(path.Join(mcdir, ClientResourcepacksDirpath))
+func ScanInstancePlugins(mcdir string) map[string]string {
+	return ReadDirFileSHA1s(path.Join(mcdir, InstancePluginsDirpath))
 }
 
-func ScanClientShaderpacks(mcdir string) map[string]string {
-	return ScanDirectory(path.Join(mcdir, ClientShaderpacksDirpath))
+func ScanInstanceResourcepacks(mcdir string) map[string]string {
+	return ReadDirFileSHA1s(path.Join(mcdir, InstanceResourcepacksDirpath))
 }
 
-func ScanDirectory(dirpath string) map[string]string {
-	entries, err := os.ReadDir(dirpath)
-	if err != nil {
-		return nil
-	}
-
-	directory := map[string]string{}
-	for _, entry := range entries {
-		entrypath := filepath.Join(dirpath, entry.Name())
-		hash, err := HashFileSHA1(entrypath)
-		if err != nil {
-			continue
-		}
-
-		directory[entrypath] = hash
-	}
-
-	return directory
+func ScanInstanceShaderpacks(mcdir string) map[string]string {
+	return ReadDirFileSHA1s(path.Join(mcdir, InstanceShaderpacksDirpath))
 }

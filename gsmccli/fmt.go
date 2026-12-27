@@ -67,36 +67,41 @@ func PrintMissingPackage(title string, index, total int) {
 }
 
 func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Package, environment gsmclib.MonoEnvironment) {
-	var environmentCompatibility string
-	if environment.IsCompatibleWithPolyEnvironment(pkg.Environment) {
-		environmentCompatibility = "COMPATIBLE"
-	} else {
-		environmentCompatibility = "INCOMPATIBLE"
-	}
-
 	var loaderCompatibility string
-	if environment.IsCompatibleWithLoaders(pkg.Environment.Loaders) {
+	isLoaderCompatible := environment.IsCompatibleWithLoaders(pkg.Environment.Loaders)
+	if isLoaderCompatible {
 		loaderCompatibility = "OK"
 	} else {
 		loaderCompatibility = "ERR"
 	}
 	compatibleLoader := environment.WhichCompatibleLoader(pkg.Environment.Loaders)
 
+	var mcversionCompatibility string
+	isMCVersionCompatible := environment.IsCompatibleWithMCVersions(pkg.Environment.MCVersions)
+	if isMCVersionCompatible {
+		mcversionCompatibility = "OK"
+	} else {
+		mcversionCompatibility = "ERR"
+	}
+	compatibleMCVersion := environment.WhichCompatibleMCVersion(pkg.Environment.MCVersions)
+
 	var shaderCompatibility string
-	if environment.IsCompatibleWithShaders(pkg.Environment.Shaders) {
+	isShaderCompatible := environment.IsCompatibleWithShaders(pkg.Environment.Shaders)
+	if isShaderCompatible {
 		shaderCompatibility = "OK"
 	} else {
 		shaderCompatibility = "ERR"
 	}
 	compatibleShader := environment.WhichCompatibleShader(pkg.Environment.Shaders)
+	fmt.Println(pkg, environment, compatibleShader)
 
-	var versionCompatibility string
-	if environment.IsCompatibleWithMCVersions(pkg.Environment.MCVersions) {
-		versionCompatibility = "OK"
+	var environmentCompatibility string
+	isEnvironmentCompatible := isLoaderCompatible && isMCVersionCompatible && isShaderCompatible
+	if isEnvironmentCompatible {
+		environmentCompatibility = "COMPATIBLE"
 	} else {
-		versionCompatibility = "ERR"
+		environmentCompatibility = "INCOMPATIBLE"
 	}
-	compatibleVersion := environment.WhichCompatibleMCVersion(pkg.Environment.MCVersions)
 
 	padding := 1 + int(math.Log10(float64(total)))
 	Hprintf("", 0, 0, "[%*d/%d] %s\n", padding, index+1, total, title)
@@ -110,8 +115,8 @@ func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Packa
 	Hprintf("Environment:", 1, 13, "%s (running %s got %s [%s] | running %s got %s [%s] | running %s got %s [%s])\n",
 		environmentCompatibility,
 		environment.Loader, compatibleLoader, loaderCompatibility,
+		environment.MCVersion, compatibleMCVersion, mcversionCompatibility,
 		environment.Shader, compatibleShader, shaderCompatibility,
-		environment.MCVersion, compatibleVersion, versionCompatibility,
 	)
 
 	if len(pkg.Environment.Loaders) > 0 {
@@ -127,7 +132,7 @@ func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Packa
 	}
 
 	if len(pkg.Environment.MCVersions) > 0 {
-		Hprints("", 1, 13, pkg.Environment.MCVersions, 10, compatibleVersion)
+		Hprints("", 1, 13, pkg.Environment.MCVersions, 10, compatibleMCVersion)
 	} else {
 		Hprintf("", 1, 13, "%s*\n", gsmclib.LatestMCVersion)
 	}

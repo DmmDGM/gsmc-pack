@@ -58,9 +58,11 @@ func MapModrinthLoadersToLoaders(mloaders []string) []gsmclib.Loader {
 
 	slices.Sort(loaders)
 	loaders = slices.Compact(loaders)
+
 	if len(loaders) == 0 {
 		return []gsmclib.Loader{gsmclib.NoLoader}
 	}
+
 	return loaders
 }
 
@@ -75,9 +77,11 @@ func MapModrinthLoadersToShaders(mloaders []string) []gsmclib.Shader {
 
 	slices.Sort(shaders)
 	shaders = slices.Compact(shaders)
+
 	if len(shaders) == 0 {
 		return []gsmclib.Shader{gsmclib.NoShader}
 	}
+
 	return shaders
 }
 
@@ -103,9 +107,11 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 
 	slices.Sort(pkgtypes)
 	pkgtypes = slices.Compact(pkgtypes)
+
 	if len(pkgtypes) == 0 {
 		return []gsmclib.Type{gsmclib.AnyType}
 	}
+
 	return pkgtypes
 }
 
@@ -120,9 +126,11 @@ func MapModrinthVersionsToMCVersions(mversions []string) []gsmclib.MCVersion {
 
 	slices.Sort(mcversions)
 	mcversions = slices.Compact(mcversions)
+
 	if len(mcversions) == 0 {
 		return []gsmclib.MCVersion{gsmclib.LatestMCVersion}
 	}
+
 	return mcversions
 }
 
@@ -179,9 +187,5 @@ func UnmapModrinthVersionsFromMCVersions(mcversions []gsmclib.MCVersion) []strin
 	}
 
 	slices.Sort(mversions)
-	mversions = slices.Compact(mversions)
-	if mversions == nil {
-		return []string{}
-	}
-	return mversions
+	return slices.Compact(mversions)
 }

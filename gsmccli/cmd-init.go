@@ -33,8 +33,8 @@ func InitCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			mcdir, filename := cmd.String("mcdir"), cmd.String("packfile")
-			packfilepath := JoinPackfileSrcpath(mcdir, filename)
+			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
+			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			found := err == nil
 

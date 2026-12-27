@@ -18,9 +18,7 @@ const (
 )
 
 var (
-	Client = &http.Client{
-		Timeout: ClientTimeout,
-	}
+	Client    = &http.Client{Timeout: ClientTimeout}
 	UserAgent = fmt.Sprintf("dmmdgm/gsmc-pack/%s (dmmdgm@dmmdgm.dev)", gsmclib.BuildVersion)
 )
 
@@ -30,18 +28,14 @@ func NewGetRequest(url string) (*http.Request, error) {
 		return nil, err
 	}
 
-	request.Header = http.Header{
-		"User-Agent": {UserAgent},
-	}
+	request.Header = http.Header{"User-Agent": {UserAgent}}
 
 	return request, nil
 }
 
 func NewGetSession(url string) Session {
 	return Session{
-		NewRequest: func() (*http.Request, error) {
-			return NewGetRequest(url)
-		},
+		NewRequest: func() (*http.Request, error) { return NewGetRequest(url) },
 	}
 }
 
@@ -53,9 +47,7 @@ func (session Session) DoUnmarshalJSONWithRetries(retries int, data any) error {
 	defer response.Body.Close()
 
 	if response.StatusCode != http.StatusOK {
-		return &BadResponseError{
-			Status: response.Status,
-		}
+		return &BadResponseError{Status: response.Status}
 	}
 
 	return json.NewDecoder(response.Body).Decode(data)
@@ -69,9 +61,7 @@ func (session Session) DoUntilOKWithRetries(retries int) error {
 	defer response.Body.Close()
 
 	if !(200 <= response.StatusCode && response.StatusCode <= 299) {
-		return &BadResponseError{
-			Status: response.Status,
-		}
+		return &BadResponseError{Status: response.Status}
 	}
 
 	return nil
@@ -102,7 +92,5 @@ func (session Session) DoWithRetries(retries int) (*http.Response, error) {
 		return response, nil
 	}
 
-	return nil, &RatelimitError{
-		Retries: retries,
-	}
+	return nil, &RatelimitError{Retries: retries}
 }

@@ -91,3 +91,11 @@ func (loader Loader) IsPluginLoader() bool {
 		return false
 	}
 }
+
+func (loader Loader) Otherwise(fallback Loader) Loader {
+	if loader == UnknownLoader {
+		return fallback
+	}
+
+	return loader
+}
