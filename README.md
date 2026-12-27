@@ -42,3 +42,19 @@ hai, dis me just writing som ides down so i can do som cool stuff later
 - yuh? idk golang is a difficult language wtf
 
 > but its pretty cool, way better than bun or rust slop
+
+- hi here's some more notes for myself
+
+> https://github.com/BurntSushi/toml
+
+- gonna need this for parsing toml for parsing metadata
+
+- ughhhhh ia htea myls felife
+
+- why is everything so complicateddddddddddd
+
+- my haed hurts
+
+- hi thx for stpopping mbyy
+
+- im actually so dead inside

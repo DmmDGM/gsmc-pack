@@ -82,13 +82,13 @@ func SearchCommand() *cli.Command {
 					for _, registry := range registries {
 						hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries)
 						if err == nil {
-							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 
 						hash, pkg, err = registry.FetchPackageFromSlugTag(id, *tag, retries)
 						if err == nil {
-							PrintPackage(query, index, total, hash, pkg, packfile.Environment)
+							PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 					}
@@ -102,13 +102,13 @@ func SearchCommand() *cli.Command {
 					for _, registry := range registries {
 						hashes, pkgs, err := registry.FetchPackagesFromIDEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							PrintPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
+							PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
 							continue QueryLoop
 						}
 
 						hashes, pkgs, err = registry.FetchPackagesFromSlugEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							PrintPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
+							PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
 							continue QueryLoop
 						}
 					}

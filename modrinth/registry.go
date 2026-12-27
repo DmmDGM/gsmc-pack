@@ -134,30 +134,34 @@ func (registry ModrinthRegistry) FetchPackagesFromSlugEnvironment(slug string, e
 	return registry.FetchPackagesFromIDEnvironment(projectID.ID, environment, retries)
 }
 
+// https://docs.modrinth.com/api/operations/checkprojectvalidity/
 func (registry ModrinthRegistry) FetchProjectIDFromSlug(slug string, retries int) (ProjectIDObject, error) {
 	url := fmt.Sprintf("https://api.modrinth.com/v2/project/%s/check", slug)
 
 	var projectID ProjectIDObject
-	err := NewGetSession(url).DoUnmarshalJSONWithRetries(retries, &projectID)
+	err := NewGetSession(url).DoDecodeJSONWithRetries(retries, &projectID)
 	return projectID, err
 }
 
+// https://docs.modrinth.com/api/operations/versionfromhash/
 func (registry ModrinthRegistry) FetchVersionFromSHA1(hash string, retries int) (VersionObject, error) {
 	url := fmt.Sprintf("https://api.modrinth.com/v2/version_file/%s", hash)
 
 	var version VersionObject
-	err := NewGetSession(url).DoUnmarshalJSONWithRetries(retries, &version)
+	err := NewGetSession(url).DoDecodeJSONWithRetries(retries, &version)
 	return version, err
 }
 
+// https://docs.modrinth.com/api/operations/getversion/
 func (registry ModrinthRegistry) FetchVersionFromVersionID(versionID string, retries int) (VersionObject, error) {
 	url := fmt.Sprintf("https://api.modrinth.com/v2/version/%s", versionID)
 
 	var version VersionObject
-	err := NewGetSession(url).DoUnmarshalJSONWithRetries(retries, &version)
+	err := NewGetSession(url).DoDecodeJSONWithRetries(retries, &version)
 	return version, err
 }
 
+// https://docs.modrinth.com/api/operations/getprojectversions/
 func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID string, environment gsmclib.MonoEnvironment, retries int) ([]VersionObject, error) {
 	query := url.Values{}
 
@@ -191,11 +195,12 @@ func (registry ModrinthRegistry) FetchVersionsFromProjectIDEnvironment(projectID
 	}
 
 	var version []VersionObject
-	err := NewGetSession(url.String()).DoUnmarshalJSONWithRetries(retries, &version)
+	err := NewGetSession(url.String()).DoDecodeJSONWithRetries(retries, &version)
 	slices.SortFunc(version, func(a, b VersionObject) int { return b.DatePublished.Compare(a.DatePublished) })
 	return version, err
 }
 
+// https://docs.modrinth.com/api/
 func (registry ModrinthRegistry) TestRegistry(retries int) error {
 	url := "https://staging-api.modrinth.com"
 

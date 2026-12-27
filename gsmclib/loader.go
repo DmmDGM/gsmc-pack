@@ -17,6 +17,7 @@ const (
 
 const (
 	BukkitLoader Loader = "BUKKIT"
+	FoliaLoader  Loader = "FOLIA"
 	PaperLoader  Loader = "PAPER"
 	PurpurLoader Loader = "PURPUR"
 	SpigotLoader Loader = "SPIGOT"
@@ -43,6 +44,8 @@ func MapStringToLoader(str string) Loader {
 
 	case string(BukkitLoader):
 		return BukkitLoader
+	case string(FoliaLoader):
+		return FoliaLoader
 	case string(PaperLoader):
 		return PaperLoader
 	case string(PurpurLoader):
@@ -83,6 +86,7 @@ func (loader Loader) IsPluginLoader() bool {
 	switch loader {
 	case
 		BukkitLoader,
+		FoliaLoader,
 		PaperLoader,
 		PurpurLoader,
 		SpigotLoader:

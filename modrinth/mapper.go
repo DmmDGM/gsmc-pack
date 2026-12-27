@@ -20,6 +20,7 @@ var (
 		"quilt":    gsmclib.QuiltLoader,
 
 		"bukkit": gsmclib.BukkitLoader,
+		"folia":  gsmclib.FoliaLoader,
 		"paper":  gsmclib.PaperLoader,
 		"purpur": gsmclib.PurpurLoader,
 		"spigot": gsmclib.SpigotLoader,
@@ -33,6 +34,7 @@ var (
 		gsmclib.QuiltLoader:    "quilt",
 
 		gsmclib.BukkitLoader: "bukkit",
+		gsmclib.FoliaLoader:  "folia",
 		gsmclib.PaperLoader:  "paper",
 		gsmclib.PurpurLoader: "purpur",
 		gsmclib.SpigotLoader: "spigot",

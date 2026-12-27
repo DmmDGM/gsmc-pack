@@ -56,17 +56,7 @@ func Hprints[T comparable](header string, indent, padding int, slice []T, wrap i
 	}
 }
 
-func PrintMissingPackage(title string, index, total int) {
-	padding := 1 + int(math.Log10(float64(total)))
-	Hprintf("", 0, 0, "[%*d/%d] %s\n", padding, index+1, total, title)
-	fmt.Print("\n")
-
-	Hprintf("", 1, 0, "Error: No compatible results.\n")
-
-	fmt.Print("\n")
-}
-
-func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Package, environment gsmclib.MonoEnvironment) {
+func PrintFoundPackage(query string, index, total int, hash string, pkg gsmclib.Package, environment gsmclib.MonoEnvironment) {
 	var loaderCompatibility string
 	isLoaderCompatible := environment.IsCompatibleWithLoaders(pkg.Environment.Loaders)
 	if isLoaderCompatible {
@@ -93,7 +83,6 @@ func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Packa
 		shaderCompatibility = "ERR"
 	}
 	compatibleShader := environment.WhichCompatibleShader(pkg.Environment.Shaders)
-	fmt.Println(pkg, environment, compatibleShader)
 
 	var environmentCompatibility string
 	isEnvironmentCompatible := isLoaderCompatible && isMCVersionCompatible && isShaderCompatible
@@ -104,7 +93,7 @@ func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Packa
 	}
 
 	padding := 1 + int(math.Log10(float64(total)))
-	Hprintf("", 0, 0, "[%*d/%d] %s\n", padding, index+1, total, title)
+	Hprintf("", 0, 0, "[%*d/%d] %s\n", padding, index+1, total, query)
 	fmt.Print("\n")
 
 	Hprintf("Hash:", 1, 13, "%s (SHA1)\n", hash)
@@ -138,6 +127,16 @@ func PrintPackage(title string, index, total int, hash string, pkg gsmclib.Packa
 	}
 
 	Hprints("Types:", 1, 13, pkg.Types, 10, gsmclib.UnknownType)
+
+	fmt.Print("\n")
+}
+
+func PrintMissingPackage(query string, index, total int) {
+	padding := 1 + int(math.Log10(float64(total)))
+	Hprintf("", 0, 0, "[%*d/%d] %s\n", padding, index+1, total, query)
+	fmt.Print("\n")
+
+	Hprintf("", 1, 0, "Error: No compatible results.\n")
 
 	fmt.Print("\n")
 }

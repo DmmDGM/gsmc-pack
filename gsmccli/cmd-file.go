@@ -55,7 +55,7 @@ func FileCommand() *cli.Command {
 				for _, registry := range registries {
 					hash, pkg, err := registry.FetchPackageFromFile(file, retries)
 					if err == nil {
-						PrintPackage(file, index, total, hash, pkg, packfile.Environment)
+						PrintFoundPackage(file, index, total, hash, pkg, packfile.Environment)
 						continue FileLoop
 					}
 				}

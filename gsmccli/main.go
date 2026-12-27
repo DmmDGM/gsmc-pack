@@ -41,7 +41,7 @@ func New() *cli.Command {
 			RemoveCommand(),
 			StatCommand(),
 			ListCommand(),
-			InfoCommand(),
+			MetaCommand(),
 			FileCommand(),
 			SearchCommand(),
 			TrackCommand(),

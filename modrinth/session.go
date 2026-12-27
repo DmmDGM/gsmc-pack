@@ -39,7 +39,7 @@ func NewGetSession(url string) Session {
 	}
 }
 
-func (session Session) DoUnmarshalJSONWithRetries(retries int, data any) error {
+func (session Session) DoDecodeJSONWithRetries(retries int, data any) error {
 	response, err := session.DoWithRetries(retries)
 	if err != nil {
 		return err
