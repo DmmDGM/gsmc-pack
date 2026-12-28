@@ -10,10 +10,10 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-func MetaCommand() *cli.Command {
+func InfoCommand() *cli.Command {
 	return &cli.Command{
-		Name:  "meta",
-		Usage: "Parses package metadata for an existing package file",
+		Name:  "info",
+		Usage: "Checks info for an existing package file",
 		Arguments: []cli.Argument{
 			&cli.StringArgs{
 				Name: "files",
