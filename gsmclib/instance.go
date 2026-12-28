@@ -33,7 +33,6 @@ func ReadInstance(mcdir string) Instance {
 
 func (instance Instance) FileLocations(hash string) []string {
 	var locations []string
-
 	for _, directory := range instance {
 		if files, ok := directory[hash]; ok {
 			locations = slices.Concat(locations, files)
@@ -45,7 +44,6 @@ func (instance Instance) FileLocations(hash string) []string {
 
 func (instance Instance) PackageInstallations(hash string, pkg Package) []string {
 	var installations []string
-
 	for _, pkgtype := range pkg.Types {
 		if directory, ok := instance[pkgtype]; ok {
 			if files, ok := directory[hash]; ok {

@@ -7,7 +7,7 @@ type Upstream struct {
 	URL string `json:"url"`
 }
 
-func InitUpstream() Upstream {
+func NewUpstream() Upstream {
 	return Upstream{
 		API: AnyAPI,
 		ID:  "",

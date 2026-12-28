@@ -76,16 +76,14 @@ VersionLoop:
 		for _, file := range version.Files {
 			if file.Primary {
 				hash, pkg := MapVersionObjectToPackage(version, file)
-				hashes = append(hashes, hash)
-				pkgs[hash] = pkg
+				hashes, pkgs[hash] = append(hashes, hash), pkg
 				continue VersionLoop
 			}
 		}
 
 		if len(version.Files) > 0 {
 			hash, pkg := MapVersionObjectToPackage(version, version.Files[0])
-			hashes = append(hashes, hash)
-			pkgs[hash] = pkg
+			hashes, pkgs[hash] = append(hashes, hash), pkg
 			continue VersionLoop
 		}
 	}

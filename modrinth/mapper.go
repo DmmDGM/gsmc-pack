@@ -20,7 +20,15 @@ var (
 		"purpur": gsmclib.PurpurLoader,
 		"spigot": gsmclib.SpigotLoader,
 	}
-	LoaderUnmapper     map[gsmclib.Loader]string = utility.ReverseMap(LoaderMapper)
+	LoaderUnmapper  map[gsmclib.Loader]string              = utility.ReverseMap(LoaderMapper)
+	MCVersionMapper func(string) (gsmclib.MCVersion, bool) = func(mversion string) (gsmclib.MCVersion, bool) {
+		mcversion := gsmclib.CoerceMCVersion(mversion)
+		return mcversion, mcversion != gsmclib.UnknownMCVersion
+	}
+	MCVersionUnmapper func(gsmclib.MCVersion) (string, bool) = func(mcversion gsmclib.MCVersion) (string, bool) {
+		mversion := string(mcversion)
+		return mversion, mcversion != gsmclib.UnknownMCVersion
+	}
 	ResourcepackMapper                           = "minecraft"
 	ShaderMapper       map[string]gsmclib.Shader = map[string]gsmclib.Shader{
 		"iris":     gsmclib.IrisShader,
@@ -61,20 +69,13 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 			pkgtypes = append(pkgtypes, gsmclib.ResourcepackType)
 		}
 	}
-
 	pkgtypes = utility.CompactSlice(pkgtypes)
 	pkgtypes = utility.EnsureSlice(pkgtypes, gsmclib.AnyType)
 	return pkgtypes
 }
 
 func MapModrinthVersionsToMCVersions(mversions []string) []gsmclib.MCVersion {
-	var mcversions []gsmclib.MCVersion
-	for _, mversion := range mversions {
-		if mcversion := gsmclib.CoerceMCVersion(mversion); mcversion != gsmclib.UnknownMCVersion {
-			mcversions = append(mcversions, mcversion)
-		}
-	}
-
+	mcversions := utility.MapperFuncSlice(mversions, MCVersionMapper)
 	mcversions = utility.CompactSlice(mcversions)
 	mcversions = utility.EnsureSlice(mcversions, gsmclib.LatestMCVersion)
 	return mcversions
@@ -110,13 +111,7 @@ func UnmapModrinthLoadersFromShaders(shaders []gsmclib.Shader) []string {
 }
 
 func UnmapModrinthVersionsFromMCVersions(mcversions []gsmclib.MCVersion) []string {
-	var mversions []string
-	for _, mcversion := range mcversions {
-		if mcversion != gsmclib.UnknownMCVersion {
-			mversions = append(mversions, string(mcversion))
-		}
-	}
-
+	mversions := utility.MapperFuncSlice(mcversions, MCVersionUnmapper)
 	mversions = utility.CompactSlice(mversions)
 	return mversions
 }

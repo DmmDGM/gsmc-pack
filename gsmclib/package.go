@@ -14,7 +14,7 @@ func NewPackage() Package {
 	return Package{
 		Environment: NewPolyEnvironment(),
 		Types:       []Type{AnyType},
-		Upstream:    InitUpstream(),
+		Upstream:    NewUpstream(),
 	}
 }
 
@@ -29,11 +29,11 @@ func NewUnknownPackage() Package {
 func (pkg Package) WithoutUnknown() Package {
 	pkg.Environment = pkg.Environment.WithoutUnknown()
 
-	pkgtypes := utility.FilterSlice(pkg.Types, func(_ int, pkgtype Type) bool {
-		return CoerceType(pkgtype) != UnknownType
-	})
+	pkgtypeFilter := func(_ int, pkgtype Type) bool { return CoerceType(pkgtype) != UnknownType }
+	pkgtypes := utility.FilterFuncSlice(pkg.Types, pkgtypeFilter)
 	pkgtypes = utility.CompactSlice(pkgtypes)
 	pkgtypes = utility.EnsureSlice(pkgtypes, AnyType)
+	pkg.Types = pkgtypes
 
 	pkg.Upstream = pkg.Upstream.WithoutUnknown()
 

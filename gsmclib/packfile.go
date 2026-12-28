@@ -3,7 +3,6 @@ package gsmclib
 import (
 	"encoding/json"
 	"os"
-	"path/filepath"
 )
 
 type Packfile struct {
@@ -19,14 +18,6 @@ type Packfile struct {
 const (
 	DefaultPackfileFilename string = "gsmc-pack.json"
 )
-
-func JoinPackfilepath(mcdir string, packfilename string) string {
-	if filepath.IsAbs(packfilename) {
-		return packfilename
-	}
-
-	return filepath.Join(mcdir, packfilename)
-}
 
 func NewPackfile() Packfile {
 	return Packfile{
