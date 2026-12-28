@@ -1,9 +1,13 @@
 package utility
 
-func EnsureSlice[T any](slice []T, fallback T) []T {
-	if len(slice) == 0 {
-		return []T{fallback}
+func EnsureSlice[T any](slice []T, fallback ...T) []T {
+	if len(slice) > 0 {
+		return slice
 	}
 
-	return slice
+	if len(fallback) > 0 {
+		return fallback
+	}
+
+	return []T{}
 }

@@ -21,7 +21,7 @@ func MapMCModInfoToMetadata(srcpath string, data MCModInfo) (Metadata, error) {
 
 	authors := mod.AuthorList
 	authors = utility.CompactSlice(authors)
-	authors = utility.NonnilSlice(authors)
+	authors = utility.EnsureSlice(authors)
 
 	return Metadata{
 		Authors:     authors,

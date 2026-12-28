@@ -23,7 +23,7 @@ type QuiltModJSON struct {
 func MapQuiltModJSONToMetadata(srcpath string, data QuiltModJSON) (Metadata, error) {
 	authors := slices.Collect(maps.Keys(data.QuiltLoader.Metadata.Contributors))
 	authors = utility.CompactSlice(authors)
-	authors = utility.NonnilSlice(authors)
+	authors = utility.EnsureSlice(authors)
 
 	return Metadata{
 		Authors:     authors,

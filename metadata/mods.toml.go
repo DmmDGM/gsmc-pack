@@ -19,9 +19,12 @@ func MapModsTOMLToMetadata(srcpath string, data ModsTOML) (Metadata, error) {
 	}
 	mod := data.Mods[0]
 
-	authors := []string{mod.Authors}
+	var authors []string
+	if len(mod.Authors) > 0 {
+		authors = append(authors, mod.Authors)
+	}
 	authors = utility.CompactSlice(authors)
-	authors = utility.NonnilSlice(authors)
+	authors = utility.EnsureSlice(authors)
 
 	return Metadata{
 		Authors:     authors,

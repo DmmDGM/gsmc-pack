@@ -20,7 +20,7 @@ func MapPluginYAMLToMetadata(srcpath string, data PluginYAML) (Metadata, error) 
 		authors = append(authors, data.Author)
 	}
 	authors = utility.CompactSlice(authors)
-	authors = utility.NonnilSlice(authors)
+	authors = utility.EnsureSlice(authors)
 
 	return Metadata{
 		Authors:     authors,

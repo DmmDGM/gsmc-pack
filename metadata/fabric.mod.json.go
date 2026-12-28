@@ -23,9 +23,8 @@ func MapFabricModJSONToMetadata(srcpath string, data FabricModJSON) (Metadata, e
 			authors = append(authors, value["name"].(string))
 		}
 	}
-
 	authors = utility.CompactSlice(authors)
-	authors = utility.NonnilSlice(authors)
+	authors = utility.EnsureSlice(authors)
 
 	return Metadata{
 		Authors:     authors,

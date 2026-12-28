@@ -14,9 +14,8 @@ type PaperPluginYAML struct {
 
 // https://docs.papermc.io/paper/dev/getting-started/paper-plugins/
 func MapPaperPluginYAMLToMetadata(srcpath string, data PaperPluginYAML) (Metadata, error) {
-	authors := data.Authors
-	authors = utility.CompactSlice(authors)
-	authors = utility.NonnilSlice(authors)
+	authors := utility.CompactSlice(data.Authors)
+	authors = utility.EnsureSlice(authors)
 
 	return Metadata{
 		Authors:     authors,
