@@ -9,7 +9,7 @@ func ReadOptifineShaderpack(srcpath string) (Metadata, error) {
 }
 
 func ReadShaderpackMetadata(srcpath string) (Metadata, error) {
-	readers := []func(srcpath string) (Metadata, error){
+	readers := []func(string) (Metadata, error){
 		ReadIrisShaderpack,
 		ReadOptifineShaderpack,
 	}

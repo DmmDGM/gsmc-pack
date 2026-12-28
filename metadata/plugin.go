@@ -1,9 +1,9 @@
 package metadata
 
 func ReadBukkitPluginMetadata(srcpath string) (Metadata, error) {
-	var metadata PluginYAMLMetadata
-	if err := DecodeYAMLInArchive(srcpath, "plugin.yml", &metadata); err == nil {
-		return MapPluginYAMLMetadataToMetadata(srcpath, metadata)
+	var data PluginYAML
+	if err := DecodeYAMLInArchive(srcpath, "plugin.yml", &data); err == nil {
+		return MapPluginYAMLToMetadata(srcpath, data)
 	}
 
 	return NewUnknownMetadata(srcpath), &BadMetadataError{}
@@ -14,16 +14,16 @@ func ReadFoliaPluginMetadata(srcpath string) (Metadata, error) {
 }
 
 func ReadPaperPluginMetadata(srcpath string) (Metadata, error) {
-	var metadata PaperPluginYAMLMetadata
-	if err := DecodeYAMLInArchive(srcpath, "paper-plugin.yml", &metadata); err == nil {
-		return MapPaperPluginYAMLMetadataToMetadata(srcpath, metadata)
+	var data PaperPluginYAML
+	if err := DecodeYAMLInArchive(srcpath, "paper-plugin.yml", &data); err == nil {
+		return MapPaperPluginYAMLToMetadata(srcpath, data)
 	}
 
 	return ReadBukkitPluginMetadata(srcpath)
 }
 
 func ReadPluginMetadata(srcpath string) (Metadata, error) {
-	readers := []func(srcpath string) (Metadata, error){
+	readers := []func(string) (Metadata, error){
 		ReadFoliaPluginMetadata,
 		ReadPurpurMetadata,
 		ReadPaperPluginMetadata,

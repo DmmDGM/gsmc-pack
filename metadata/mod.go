@@ -1,30 +1,30 @@
 package metadata
 
 func ReadFabricModMetadata(srcpath string) (Metadata, error) {
-	var metadata FabricModJSONMetadata
-	if err := DecodeJSONInArchive(srcpath, "fabric.mod.json", &metadata); err == nil {
-		return MapFabricModJSONMetadataToMetadata(srcpath, metadata)
+	var data FabricModJSON
+	if err := DecodeJSONInArchive(srcpath, "fabric.mod.json", &data); err == nil {
+		return MapFabricModJSONToMetadata(srcpath, data)
 	}
 
 	return NewUnknownMetadata(srcpath), &BadMetadataError{}
 }
 
 func ReadForgeModMetadata(srcpath string) (Metadata, error) {
-	var metadata ModsTOMLMetadata
-	if err := DecodeTOMLInArchive(srcpath, "META-INF/mods.toml", &metadata); err == nil {
-		return MapModsTOMLMetadataToMetadata(srcpath, metadata)
+	var data ModsTOML
+	if err := DecodeTOMLInArchive(srcpath, "META-INF/mods.toml", &data); err == nil {
+		return MapModsTOMLToMetadata(srcpath, data)
 	}
 
-	var metadata2 MCModInfoMetadata
-	if err := DecodeTOMLInArchive(srcpath, "mcmod.info", &metadata2); err == nil {
-		return MapMCModInfoMetadata(srcpath, metadata2)
+	var data2 MCModInfo
+	if err := DecodeJSONInArchive(srcpath, "mcmod.info", &data2); err == nil {
+		return MapMCModInfoToMetadata(srcpath, data2)
 	}
 
 	return NewUnknownMetadata(srcpath), &BadMetadataError{}
 }
 
 func ReadModMetadata(srcpath string) (Metadata, error) {
-	readers := []func(srcpath string) (Metadata, error){
+	readers := []func(string) (Metadata, error){
 		ReadNeoForgeModMetadata,
 		ReadForgeModMetadata,
 		ReadQuiltModMetadata,
@@ -41,18 +41,18 @@ func ReadModMetadata(srcpath string) (Metadata, error) {
 }
 
 func ReadNeoForgeModMetadata(srcpath string) (Metadata, error) {
-	var metadata ModsTOMLMetadata
-	if err := DecodeTOMLInArchive(srcpath, "META-INF/neoforge.mods.toml", &metadata); err == nil {
-		return MapModsTOMLMetadataToMetadata(srcpath, metadata)
+	var data ModsTOML
+	if err := DecodeTOMLInArchive(srcpath, "META-INF/neoforge.mods.toml", &data); err == nil {
+		return MapModsTOMLToMetadata(srcpath, data)
 	}
 
 	return ReadForgeModMetadata(srcpath)
 }
 
 func ReadQuiltModMetadata(srcpath string) (Metadata, error) {
-	var metadata QuiltModJSONMetadata
-	if err := DecodeJSONInArchive(srcpath, "quilt.mod.json", &metadata); err == nil {
-		return MapQuiltModJSONMetadataToMetadata(srcpath, metadata)
+	var data QuiltModJSON
+	if err := DecodeJSONInArchive(srcpath, "quilt.mod.json", &data); err == nil {
+		return MapQuiltModJSONToMetadata(srcpath, data)
 	}
 
 	return ReadFabricModMetadata(srcpath)

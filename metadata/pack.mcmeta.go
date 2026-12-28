@@ -1,16 +1,16 @@
 package metadata
 
-type PackMCMetaMetadata struct {
+type PackMCMeta struct {
 	Pack struct {
 		Description string `json:"description"`
 	} `json:"pack"`
 }
 
 // https://minecraft.wiki/w/Pack.mcmeta
-func MapPackMCMetaMetadataToMetadata(metadata PackMCMetaMetadata, srcpath string) (Metadata, error) {
+func MapPackMCMetaToMetadata(srcpath string, data PackMCMeta) (Metadata, error) {
 	return Metadata{
 		Authors:     []string{},
-		Description: metadata.Pack.Description,
+		Description: data.Pack.Description,
 		ID:          "unknown",
 		Name:        srcpath,
 		Version:     "",
@@ -18,9 +18,9 @@ func MapPackMCMetaMetadataToMetadata(metadata PackMCMetaMetadata, srcpath string
 }
 
 func ReadPackMCMetaMetadata(srcpath string) (Metadata, error) {
-	var metadata PackMCMetaMetadata
-	if err := DecodeJSONInArchive(srcpath, "pack.mcmeta", &metadata); err == nil {
-		return MapPackMCMetaMetadataToMetadata(metadata, srcpath)
+	var data PackMCMeta
+	if err := DecodeJSONInArchive(srcpath, "pack.mcmeta", &data); err == nil {
+		return MapPackMCMetaToMetadata(srcpath, data)
 	}
 
 	return NewUnknownMetadata(srcpath), &BadMetadataError{}

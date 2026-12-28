@@ -7,7 +7,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
-type QuiltModJSONMetadata struct {
+type QuiltModJSON struct {
 	QuiltLoader struct {
 		ID       string `json:"id"`
 		Metadata struct {
@@ -20,16 +20,16 @@ type QuiltModJSONMetadata struct {
 }
 
 // https://github.com/QuiltMC/rfcs
-func MapQuiltModJSONMetadataToMetadata(srcpath string, metadata QuiltModJSONMetadata) (Metadata, error) {
-	authors := slices.Collect(maps.Keys(metadata.QuiltLoader.Metadata.Contributors))
+func MapQuiltModJSONToMetadata(srcpath string, data QuiltModJSON) (Metadata, error) {
+	authors := slices.Collect(maps.Keys(data.QuiltLoader.Metadata.Contributors))
 	authors = utility.CompactSlice(authors)
 	authors = utility.NonnilSlice(authors)
 
 	return Metadata{
 		Authors:     authors,
-		Description: metadata.QuiltLoader.Metadata.Description,
-		ID:          utility.OrStrings(metadata.QuiltLoader.ID, "unknown"),
-		Name:        utility.OrStrings(metadata.QuiltLoader.Metadata.Name, srcpath),
-		Version:     metadata.QuiltLoader.Version,
+		Description: data.QuiltLoader.Metadata.Description,
+		ID:          utility.OrStrings(data.QuiltLoader.ID, "unknown"),
+		Name:        utility.OrStrings(data.QuiltLoader.Metadata.Name, srcpath),
+		Version:     data.QuiltLoader.Version,
 	}, nil
 }

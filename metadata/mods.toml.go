@@ -2,7 +2,7 @@ package metadata
 
 import "github.com/dmmdgm/gsmc-pack/utility"
 
-type ModsTOMLMetadata struct {
+type ModsTOML struct {
 	Mods []struct {
 		Authors     string `toml:"authors"`
 		Description string `toml:"description"`
@@ -13,11 +13,11 @@ type ModsTOMLMetadata struct {
 }
 
 // https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/
-func MapModsTOMLMetadataToMetadata(srcpath string, metadata ModsTOMLMetadata) (Metadata, error) {
-	if len(metadata.Mods) == 0 {
+func MapModsTOMLToMetadata(srcpath string, data ModsTOML) (Metadata, error) {
+	if len(data.Mods) == 0 {
 		return NewUnknownMetadata(srcpath), &BadMetadataError{}
 	}
-	mod := metadata.Mods[0]
+	mod := data.Mods[0]
 
 	authors := []string{mod.Authors}
 	authors = utility.CompactSlice(authors)

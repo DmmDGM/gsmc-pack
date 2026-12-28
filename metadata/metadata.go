@@ -19,7 +19,7 @@ func NewUnknownMetadata(srcpath string) Metadata {
 }
 
 func ReadMetadata(srcpath string) (Metadata, error) {
-	readers := []func(srcpath string) (Metadata, error){
+	readers := []func(string) (Metadata, error){
 		ReadModMetadata,
 		ReadPluginMetadata,
 		ReadShaderpackMetadata,

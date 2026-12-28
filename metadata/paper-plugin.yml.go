@@ -4,7 +4,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
-type PaperPluginYAMLMetadata struct {
+type PaperPluginYAML struct {
 	Authors     []string `yaml:"authors"`
 	Description string   `yaml:"description"`
 	Main        string   `yaml:"main"`
@@ -13,16 +13,16 @@ type PaperPluginYAMLMetadata struct {
 }
 
 // https://docs.papermc.io/paper/dev/getting-started/paper-plugins/
-func MapPaperPluginYAMLMetadataToMetadata(srcpath string, metadata PaperPluginYAMLMetadata) (Metadata, error) {
-	authors := metadata.Authors
+func MapPaperPluginYAMLToMetadata(srcpath string, data PaperPluginYAML) (Metadata, error) {
+	authors := data.Authors
 	authors = utility.CompactSlice(authors)
 	authors = utility.NonnilSlice(authors)
 
 	return Metadata{
 		Authors:     authors,
-		Description: metadata.Description,
-		ID:          utility.OrStrings(metadata.Main, "unknown"),
-		Name:        utility.OrStrings(metadata.Name, srcpath),
-		Version:     metadata.Version,
+		Description: data.Description,
+		ID:          utility.OrStrings(data.Main, "unknown"),
+		Name:        utility.OrStrings(data.Name, srcpath),
+		Version:     data.Version,
 	}, nil
 }

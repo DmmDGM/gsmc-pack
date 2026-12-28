@@ -4,7 +4,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
-type FabricModJSONMetadata struct {
+type FabricModJSON struct {
 	Authors     []any  `json:"authors"`
 	Description string `json:"description"`
 	ID          string `json:"id"`
@@ -13,9 +13,9 @@ type FabricModJSONMetadata struct {
 }
 
 // https://wiki.fabricmc.net/documentation:fabric_mod_json
-func MapFabricModJSONMetadataToMetadata(srcpath string, metadata FabricModJSONMetadata) (Metadata, error) {
+func MapFabricModJSONToMetadata(srcpath string, data FabricModJSON) (Metadata, error) {
 	var authors []string
-	for _, author := range metadata.Authors {
+	for _, author := range data.Authors {
 		switch value := author.(type) {
 		case string:
 			authors = append(authors, value)
@@ -29,9 +29,9 @@ func MapFabricModJSONMetadataToMetadata(srcpath string, metadata FabricModJSONMe
 
 	return Metadata{
 		Authors:     authors,
-		Description: metadata.Description,
-		ID:          utility.OrStrings(metadata.ID, metadata.Name, "unknown"),
-		Name:        utility.OrStrings(metadata.Name, srcpath),
-		Version:     metadata.Version,
+		Description: data.Description,
+		ID:          utility.OrStrings(data.ID, data.Name, "unknown"),
+		Name:        utility.OrStrings(data.Name, srcpath),
+		Version:     data.Version,
 	}, nil
 }
