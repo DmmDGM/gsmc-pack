@@ -1,8 +1,10 @@
-package gsmccli
+package commands
 
 import (
 	"context"
 
+	"github.com/dmmdgm/gsmc-pack/gsmccli/format"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -74,18 +76,18 @@ func SearchCommand() *cli.Command {
 		QueryLoop:
 			for index, query := range queries {
 				api, id, tag, environment := gsmclib.ParseQuery(query)
-				registries := PickRegistries([]gsmclib.API{api.Or(overrideAPI).Or(gsmclib.AnyAPI)})
+				registries := internal.PickRegistries([]gsmclib.API{api.Or(overrideAPI).Or(gsmclib.AnyAPI)})
 
 				switch true {
 				case tag != nil:
 					for _, registry := range registries {
 						if hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries); err == nil {
-							PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
+							format.PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 
 						if hash, pkg, err := registry.FetchPackageFromSlugTag(id, *tag, retries); err == nil {
-							PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
+							format.PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 					}
@@ -99,19 +101,19 @@ func SearchCommand() *cli.Command {
 					for _, registry := range registries {
 						hashes, pkgs, err := registry.FetchPackagesFromIDEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
+							format.PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
 							continue QueryLoop
 						}
 
 						hashes, pkgs, err = registry.FetchPackagesFromSlugEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
+							format.PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
 							continue QueryLoop
 						}
 					}
 				}
 
-				PrintMissingPackage(query, index, total)
+				format.PrintMissingPackage(query, index, total)
 			}
 
 			return nil

@@ -1,8 +1,10 @@
-package gsmccli
+package commands
 
 import (
 	"context"
 
+	"github.com/dmmdgm/gsmc-pack/gsmccli/format"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -46,18 +48,18 @@ func FileCommand() *cli.Command {
 
 			retries := cmd.Int("retries")
 			overrideAPI := gsmclib.CoerceAPI(cmd.String("api"))
-			registries := PickRegistries([]gsmclib.API{overrideAPI.Or(gsmclib.AnyAPI)})
+			registries := internal.PickRegistries([]gsmclib.API{overrideAPI.Or(gsmclib.AnyAPI)})
 
 		FileLoop:
 			for index, file := range files {
 				for _, registry := range registries {
 					if hash, pkg, err := registry.FetchPackageFromFile(file, retries); err == nil {
-						PrintFoundPackage(file, index, total, hash, pkg, packfile.Environment)
+						format.PrintFoundPackage(file, index, total, hash, pkg, packfile.Environment)
 						continue FileLoop
 					}
 				}
 
-				PrintMissingPackage(file, index, total)
+				format.PrintMissingPackage(file, index, total)
 			}
 
 			return nil

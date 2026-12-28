@@ -1,9 +1,10 @@
-package gsmccli
+package app
 
 import (
 	"log"
 	"os"
 
+	"github.com/dmmdgm/gsmc-pack/gsmccli/commands"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -33,20 +34,20 @@ func New() *cli.Command {
 			},
 		},
 		Commands: []*cli.Command{
-			InitCommand(),
-			SyncCommand(),
-			AddCommand(),
-			UpdateCommand(),
-			TestCommand(),
-			RemoveCommand(),
-			StatCommand(),
-			ListCommand(),
-			MetaCommand(),
-			FileCommand(),
-			SearchCommand(),
-			TrackCommand(),
-			TrackallCommand(),
-			MigrateCommand(),
+			commands.InitCommand(),
+			commands.SyncCommand(),
+			commands.AddCommand(),
+			commands.UpdateCommand(),
+			commands.TestCommand(),
+			commands.RemoveCommand(),
+			commands.StatCommand(),
+			commands.ListCommand(),
+			commands.MetaCommand(),
+			commands.FileCommand(),
+			commands.SearchCommand(),
+			commands.TrackCommand(),
+			commands.TrackallCommand(),
+			commands.MigrateCommand(),
 		},
 		UseShortOptionHandling: true,
 	}

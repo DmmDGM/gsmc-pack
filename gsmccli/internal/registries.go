@@ -1,4 +1,4 @@
-package gsmccli
+package internal
 
 import (
 	"fmt"

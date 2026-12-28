@@ -1,4 +1,4 @@
-package gsmccli
+package commands
 
 import (
 	"context"

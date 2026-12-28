@@ -5,11 +5,11 @@ import (
 	"log"
 	"os"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/app"
 )
 
 func main() {
-	if err := gsmccli.New().Run(context.Background(), os.Args); err != nil {
+	if err := app.New().Run(context.Background(), os.Args); err != nil {
 		log.Fatal(err)
 	}
 }

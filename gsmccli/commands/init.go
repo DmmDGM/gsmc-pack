@@ -1,9 +1,10 @@
-package gsmccli
+package commands
 
 import (
 	"context"
 	"fmt"
 
+	"github.com/dmmdgm/gsmc-pack/gsmccli/format"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -40,14 +41,14 @@ func InitCommand() *cli.Command {
 
 			if found {
 				if cmd.Bool("new") {
-					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, start over?", packfilepath) {
+					if !cmd.Bool("yes") && !format.Confirmf("Packfile '%s' already exists, start over?", packfilepath) {
 						fmt.Println("Initialization canceled.")
 						return nil
 					} else {
 						packfile = gsmclib.NewPackfile()
 					}
 				} else {
-					if !cmd.Bool("yes") && !Confirmf("Packfile '%s' already exists, reinitialize?", packfilepath) {
+					if !cmd.Bool("yes") && !format.Confirmf("Packfile '%s' already exists, reinitialize?", packfilepath) {
 						fmt.Println("Initialization canceled.")
 						return nil
 					} else {
@@ -67,7 +68,7 @@ func InitCommand() *cli.Command {
 				}
 			}
 
-			if !cmd.Bool("yes") && !Confirmf("Write to packfile '%s'?", packfilepath) {
+			if !cmd.Bool("yes") && !format.Confirmf("Write to packfile '%s'?", packfilepath) {
 				fmt.Println("Initialization canceled.")
 				return nil
 			}
