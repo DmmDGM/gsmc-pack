@@ -1,6 +1,8 @@
 package gsmccli
 
 import (
+	"fmt"
+
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/modrinth"
 )
@@ -23,6 +25,8 @@ func PickRegistries(apis []gsmclib.API) map[gsmclib.API]gsmclib.Registry {
 			registries[api] = registry
 		}
 	}
+
+	fmt.Println(apis, registries)
 
 	return registries
 }

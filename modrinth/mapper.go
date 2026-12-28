@@ -1,17 +1,12 @@
 package modrinth
 
 import (
-	"slices"
-
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
-)
-
-const (
-	ResourcepackType = "minecraft"
+	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 var (
-	LoaderMap map[string]gsmclib.Loader = map[string]gsmclib.Loader{
+	LoaderMapper map[string]gsmclib.Loader = map[string]gsmclib.Loader{
 		"datapack": gsmclib.DatapackLoader,
 
 		"fabric":   gsmclib.FabricLoader,
@@ -25,73 +20,33 @@ var (
 		"purpur": gsmclib.PurpurLoader,
 		"spigot": gsmclib.SpigotLoader,
 	}
-	LoaderUnmap map[gsmclib.Loader]string = map[gsmclib.Loader]string{
-		gsmclib.DatapackLoader: "datapack",
-
-		gsmclib.FabricLoader:   "fabric",
-		gsmclib.ForgeLoader:    "forge",
-		gsmclib.NeoForgeLoader: "neoforge",
-		gsmclib.QuiltLoader:    "quilt",
-
-		gsmclib.BukkitLoader: "bukkit",
-		gsmclib.FoliaLoader:  "folia",
-		gsmclib.PaperLoader:  "paper",
-		gsmclib.PurpurLoader: "purpur",
-		gsmclib.SpigotLoader: "spigot",
-	}
-	ShaderMap map[string]gsmclib.Shader = map[string]gsmclib.Shader{
+	LoaderUnmapper     map[gsmclib.Loader]string = utility.ReverseMap(LoaderMapper)
+	ResourcepackMapper                           = "minecraft"
+	ShaderMapper       map[string]gsmclib.Shader = map[string]gsmclib.Shader{
 		"iris":     gsmclib.IrisShader,
 		"optifine": gsmclib.OptifineShader,
 	}
-	ShaderUnmap map[gsmclib.Shader]string = map[gsmclib.Shader]string{
-		gsmclib.IrisShader:     "iris",
-		gsmclib.OptifineShader: "optifine",
-	}
+	ShaderUnmapper map[gsmclib.Shader]string = utility.ReverseMap(ShaderMapper)
 )
 
 func MapModrinthLoadersToLoaders(mloaders []string) []gsmclib.Loader {
-	var loaders []gsmclib.Loader
-
-	for _, mloader := range mloaders {
-		if loader, ok := LoaderMap[mloader]; ok {
-			loaders = append(loaders, loader)
-		}
-	}
-
-	slices.Sort(loaders)
-	loaders = slices.Compact(loaders)
-
-	if len(loaders) == 0 {
-		return []gsmclib.Loader{gsmclib.NoLoader}
-	}
-
+	loaders := utility.MapperSlice(mloaders, LoaderMapper)
+	loaders = utility.CompactSlice(loaders)
+	loaders = utility.EnsureSlice(loaders, gsmclib.NoLoader)
 	return loaders
 }
 
 func MapModrinthLoadersToShaders(mloaders []string) []gsmclib.Shader {
-	var shaders []gsmclib.Shader
-
-	for _, mloader := range mloaders {
-		if shader, ok := ShaderMap[mloader]; ok {
-			shaders = append(shaders, shader)
-		}
-	}
-
-	slices.Sort(shaders)
-	shaders = slices.Compact(shaders)
-
-	if len(shaders) == 0 {
-		return []gsmclib.Shader{gsmclib.NoShader}
-	}
-
+	shaders := utility.MapperSlice(mloaders, ShaderMapper)
+	shaders = utility.CompactSlice(shaders)
+	shaders = utility.EnsureSlice(shaders, gsmclib.NoShader)
 	return shaders
 }
 
 func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 	var pkgtypes []gsmclib.Type
-
 	for _, mloader := range mloaders {
-		if loader, ok := LoaderMap[mloader]; ok {
+		if loader, ok := LoaderMapper[mloader]; ok {
 			switch true {
 			case loader.IsDatapackLoader():
 				pkgtypes = append(pkgtypes, gsmclib.DatapackType)
@@ -100,39 +55,28 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 			case loader.IsPluginLoader():
 				pkgtypes = append(pkgtypes, gsmclib.PluginType)
 			}
-		} else if _, ok := ShaderMap[mloader]; ok {
+		} else if _, ok := ShaderMapper[mloader]; ok {
 			pkgtypes = append(pkgtypes, gsmclib.ShaderType)
-		} else if mloader == ResourcepackType {
+		} else if mloader == ResourcepackMapper {
 			pkgtypes = append(pkgtypes, gsmclib.ResourcepackType)
 		}
 	}
 
-	slices.Sort(pkgtypes)
-	pkgtypes = slices.Compact(pkgtypes)
-
-	if len(pkgtypes) == 0 {
-		return []gsmclib.Type{gsmclib.AnyType}
-	}
-
+	pkgtypes = utility.CompactSlice(pkgtypes)
+	pkgtypes = utility.EnsureSlice(pkgtypes, gsmclib.AnyType)
 	return pkgtypes
 }
 
 func MapModrinthVersionsToMCVersions(mversions []string) []gsmclib.MCVersion {
 	var mcversions []gsmclib.MCVersion
-
 	for _, mversion := range mversions {
-		if mcversion := gsmclib.MapStringToMCVersion(mversion); mcversion != gsmclib.UnknownMCVersion {
+		if mcversion := gsmclib.CoerceMCVersion(mversion); mcversion != gsmclib.UnknownMCVersion {
 			mcversions = append(mcversions, mcversion)
 		}
 	}
 
-	slices.Sort(mcversions)
-	mcversions = slices.Compact(mcversions)
-
-	if len(mcversions) == 0 {
-		return []gsmclib.MCVersion{gsmclib.LatestMCVersion}
-	}
-
+	mcversions = utility.CompactSlice(mcversions)
+	mcversions = utility.EnsureSlice(mcversions, gsmclib.LatestMCVersion)
 	return mcversions
 }
 
@@ -140,8 +84,8 @@ func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, 
 	return file.Hashes.SHA1, gsmclib.Package{
 		Environment: gsmclib.PolyEnvironment{
 			Loaders:    MapModrinthLoadersToLoaders(version.Loaders),
-			Shaders:    MapModrinthLoadersToShaders(version.Loaders),
 			MCVersions: MapModrinthVersionsToMCVersions(version.GameVersions),
+			Shaders:    MapModrinthLoadersToShaders(version.Loaders),
 		},
 		Types: MapModrinthLoadersToTypes(version.Loaders),
 		Upstream: gsmclib.Upstream{
@@ -154,40 +98,25 @@ func MapVersionObjectToPackage(version VersionObject, file FileObject) (string, 
 }
 
 func UnmapModrinthLoadersFromLoaders(loaders []gsmclib.Loader) []string {
-	var mloaders []string
-
-	for _, loader := range loaders {
-		if mloader, ok := LoaderUnmap[loader]; ok {
-			mloaders = append(mloaders, mloader)
-		}
-	}
-
-	slices.Sort(mloaders)
-	return slices.Compact(mloaders)
+	mloaders := utility.MapperSlice(loaders, LoaderUnmapper)
+	mloaders = utility.CompactSlice(mloaders)
+	return mloaders
 }
 
 func UnmapModrinthLoadersFromShaders(shaders []gsmclib.Shader) []string {
-	var mloaders []string
-
-	for _, shader := range shaders {
-		if mloader, ok := ShaderUnmap[shader]; ok {
-			mloaders = append(mloaders, mloader)
-		}
-	}
-
-	slices.Sort(mloaders)
-	return slices.Compact(mloaders)
+	mloaders := utility.MapperSlice(shaders, ShaderUnmapper)
+	mloaders = utility.CompactSlice(mloaders)
+	return mloaders
 }
 
 func UnmapModrinthVersionsFromMCVersions(mcversions []gsmclib.MCVersion) []string {
 	var mversions []string
-
 	for _, mcversion := range mcversions {
 		if mcversion != gsmclib.UnknownMCVersion {
 			mversions = append(mversions, string(mcversion))
 		}
 	}
 
-	slices.Sort(mversions)
-	return slices.Compact(mversions)
+	mversions = utility.CompactSlice(mversions)
+	return mversions
 }

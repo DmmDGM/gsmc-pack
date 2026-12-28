@@ -2,9 +2,7 @@ package gsmccli
 
 import (
 	"context"
-	"fmt"
 
-	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
 
@@ -20,12 +18,41 @@ func MetaCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			fmt.Println("ran 'meta'")
+			// mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
+			// instance := gsmclib.ReadInstance(mcdir)
+			// packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
+			// packfile, err := gsmclib.ReadPackfile(packfilepath)
+			// if err != nil {
+			// 	return err
+			// }
 
-			files := cmd.StringArgs("files")
-			for _, file := range files {
-				fmt.Println(gsmclib.ReadFabricModMetadata(file))
-			}
+			// files := cmd.StringArgs("files")
+			// total := len(files)
+
+			// for index, file := range files {
+			// 	hash, err := gsmclib.HashFileSHA1(file)
+			// 	if err != nil {
+			// 		PrintInvalidMetadata(file, index, total)
+			// 	}
+
+			// 	metadata, err := gsmclib.ReadMetadata(file)
+			// 	if err != nil {
+			// 		PrintInvalidMetadata(file, index, total)
+			// 	}
+
+			// 	locations := instance.FileLocations(hash)
+
+			// 	if pkg, ok := packfile.Packages[hash]; ok {
+			// 		installations := instance.PackageInstallations(hash, pkg)
+
+			// 		PrintValidMetadata(index, total, hash, metadata, locations, installations)
+			// 	} else {
+			// 		installations := []string{}
+
+			// 		PrintValidMetadata(index, total, hash, metadata, locations, installations)
+			// 	}
+			// }
+
 			return nil
 		},
 	}

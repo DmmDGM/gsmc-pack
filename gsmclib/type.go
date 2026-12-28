@@ -1,6 +1,10 @@
 package gsmclib
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
+)
 
 type Type string
 
@@ -17,8 +21,8 @@ const (
 	UnknownType Type = "UNKNOWNTYPE"
 )
 
-func MapStringToType(str string) Type {
-	switch strings.ToUpper(str) {
+func CoerceType[T ~string](str T) Type {
+	switch strings.ToUpper(string(str)) {
 	case string(DatapackLoader):
 		return DatapackType
 	case string(ModType):
@@ -37,10 +41,6 @@ func MapStringToType(str string) Type {
 	}
 }
 
-func (pkgtype Type) Otherwise(fallback Type) Type {
-	if pkgtype == UnknownType {
-		return fallback
-	}
-
-	return pkgtype
+func (pkgtype Type) Or(fallback Type) Type {
+	return utility.Ternary(pkgtype != UnknownType, pkgtype, fallback)
 }

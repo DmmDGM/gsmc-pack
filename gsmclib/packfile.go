@@ -20,18 +20,6 @@ const (
 	DefaultPackfileFilename string = "gsmc-pack.json"
 )
 
-func InitPackfile() Packfile {
-	return Packfile{
-		Authors:     []string{},
-		Description: "",
-		Environment: InitMonoEnvironment(),
-		ID:          "packfile",
-		Name:        "",
-		Packages:    map[string]Package{},
-		Version:     "v0.0.0",
-	}
-}
-
 func JoinPackfilepath(mcdir string, packfilename string) string {
 	if filepath.IsAbs(packfilename) {
 		return packfilename
@@ -40,8 +28,16 @@ func JoinPackfilepath(mcdir string, packfilename string) string {
 	return filepath.Join(mcdir, packfilename)
 }
 
-func MarshalPackfile(packfile Packfile) ([]byte, error) {
-	return json.MarshalIndent(packfile, "", "    ")
+func NewPackfile() Packfile {
+	return Packfile{
+		Authors:     []string{},
+		Description: "",
+		Environment: NewMonoEnvironment(),
+		ID:          "packfile",
+		Name:        "",
+		Packages:    map[string]Package{},
+		Version:     "v0.0.0",
+	}
 }
 
 func NewUnknownPackfile() Packfile {
@@ -56,6 +52,10 @@ func NewUnknownPackfile() Packfile {
 	}
 }
 
+func MarshalPackfile(packfile Packfile) ([]byte, error) {
+	return json.MarshalIndent(packfile, "", "    ")
+}
+
 func ReadPackfile(packfilepath string) (Packfile, error) {
 	data, err := os.ReadFile(packfilepath)
 	if err != nil {
@@ -65,20 +65,9 @@ func ReadPackfile(packfilepath string) (Packfile, error) {
 	return UnmarshalPackfile(data)
 }
 
-func ReinitPackfile(packfile Packfile) Packfile {
-	packfile.Environment = ReinitMonoEnvironment(packfile.Environment)
-
-	for hash, pkg := range packfile.Packages {
-		packfile.Packages[hash] = ReinitPackage(pkg)
-	}
-
-	return packfile
-}
-
 func UnmarshalPackfile(data []byte) (Packfile, error) {
-	var packfile Packfile
-	err := json.Unmarshal(data, &packfile)
-	return packfile, err
+	packfile := NewUnknownPackfile()
+	return packfile, json.Unmarshal(data, &packfile)
 }
 
 func WritePackfile(packfilepath string, packfile Packfile) error {
@@ -88,4 +77,14 @@ func WritePackfile(packfilepath string, packfile Packfile) error {
 	}
 
 	return os.WriteFile(packfilepath, data, 0644)
+}
+
+func (packfile Packfile) WithoutUnknown() Packfile {
+	packfile.Environment = packfile.Environment.WithoutUnknown()
+
+	for hash, pkg := range packfile.Packages {
+		packfile.Packages[hash] = pkg.WithoutUnknown()
+	}
+
+	return packfile
 }

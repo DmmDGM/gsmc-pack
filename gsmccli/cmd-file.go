@@ -34,8 +34,6 @@ func FileCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			overrideAPI := gsmclib.MapStringToAPI(cmd.String("api"))
-
 			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
 			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
@@ -43,18 +41,17 @@ func FileCommand() *cli.Command {
 				return err
 			}
 
-			retries := cmd.Int("retries")
-
 			files := cmd.StringArgs("files")
 			total := len(files)
 
-			registries := PickRegistries([]gsmclib.API{overrideAPI})
+			retries := cmd.Int("retries")
+			overrideAPI := gsmclib.CoerceAPI(cmd.String("api"))
+			registries := PickRegistries([]gsmclib.API{overrideAPI.Or(gsmclib.AnyAPI)})
 
 		FileLoop:
 			for index, file := range files {
 				for _, registry := range registries {
-					hash, pkg, err := registry.FetchPackageFromFile(file, retries)
-					if err == nil {
+					if hash, pkg, err := registry.FetchPackageFromFile(file, retries); err == nil {
 						PrintFoundPackage(file, index, total, hash, pkg, packfile.Environment)
 						continue FileLoop
 					}

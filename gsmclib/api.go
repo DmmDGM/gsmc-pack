@@ -1,6 +1,10 @@
 package gsmclib
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
+)
 
 type API string
 
@@ -14,8 +18,8 @@ const (
 	UnknownAPI API = "UNKNOWNAPI"
 )
 
-func MapStringToAPI(str string) API {
-	switch strings.ToUpper(str) {
+func CoerceAPI[T ~string](str T) API {
+	switch strings.ToUpper(string(str)) {
 	case string(CurseForgeAPI):
 		return CurseForgeAPI
 	case string(ModrinthAPI):
@@ -28,10 +32,6 @@ func MapStringToAPI(str string) API {
 	}
 }
 
-func (api API) Otherwise(fallback API) API {
-	if api == UnknownAPI {
-		return fallback
-	}
-
-	return api
+func (api API) Or(fallback API) API {
+	return utility.Ternary(api != UnknownAPI, api, fallback)
 }

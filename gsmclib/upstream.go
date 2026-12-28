@@ -25,8 +25,8 @@ func NewUnknownUpstream() Upstream {
 	}
 }
 
-func ReinitUpstream(upstream Upstream) Upstream {
-	if MapStringToAPI(string(upstream.API)) == UnknownAPI {
+func (upstream Upstream) WithoutUnknown() Upstream {
+	if CoerceAPI(upstream.API) == UnknownAPI {
 		upstream.API = AnyAPI
 	}
 

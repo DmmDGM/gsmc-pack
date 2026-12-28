@@ -1,6 +1,10 @@
 package gsmclib
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
+)
 
 type Loader string
 
@@ -28,8 +32,8 @@ const (
 	UnknownLoader Loader = "UNKNOWNLOADER"
 )
 
-func MapStringToLoader(str string) Loader {
-	switch strings.ToUpper(str) {
+func CoerceLoader[T ~string](str T) Loader {
+	switch strings.ToUpper(string(str)) {
 	case string(DatapackLoader):
 		return DatapackLoader
 
@@ -96,10 +100,6 @@ func (loader Loader) IsPluginLoader() bool {
 	}
 }
 
-func (loader Loader) Otherwise(fallback Loader) Loader {
-	if loader == UnknownLoader {
-		return fallback
-	}
-
-	return loader
+func (loader Loader) Or(fallback Loader) Loader {
+	return utility.Ternary(loader != UnknownLoader, loader, fallback)
 }

@@ -55,11 +55,6 @@ func SearchCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			overrideAPI := gsmclib.MapStringToAPI(cmd.String("api"))
-			overrideLoader := gsmclib.MapStringToLoader(cmd.String("loader"))
-			overrideMCVersion := gsmclib.MapStringToMCVersion(cmd.String("mcversion"))
-			overrideShader := gsmclib.MapStringToShader(cmd.String("shader"))
-
 			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
 			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
@@ -67,36 +62,38 @@ func SearchCommand() *cli.Command {
 				return err
 			}
 
-			retries := cmd.Int("retries")
-
 			queries := cmd.StringArgs("queries")
 			total := len(queries)
+
+			retries := cmd.Int("retries")
+			overrideAPI := gsmclib.CoerceAPI(cmd.String("api"))
+			overrideLoader := gsmclib.CoerceLoader(cmd.String("loader"))
+			overrideMCVersion := gsmclib.CoerceMCVersion(cmd.String("mcversion"))
+			overrideShader := gsmclib.CoerceShader(cmd.String("shader"))
 
 		QueryLoop:
 			for index, query := range queries {
 				api, id, tag, environment := gsmclib.ParseQuery(query)
-				registries := PickRegistries([]gsmclib.API{api.Otherwise(overrideAPI).Otherwise(gsmclib.AnyAPI)})
+				registries := PickRegistries([]gsmclib.API{api.Or(overrideAPI).Or(gsmclib.AnyAPI)})
 
 				switch true {
 				case tag != nil:
 					for _, registry := range registries {
-						hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries)
-						if err == nil {
+						if hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries); err == nil {
 							PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 
-						hash, pkg, err = registry.FetchPackageFromSlugTag(id, *tag, retries)
-						if err == nil {
+						if hash, pkg, err := registry.FetchPackageFromSlugTag(id, *tag, retries); err == nil {
 							PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
 							continue QueryLoop
 						}
 					}
 				case environment != nil:
 					searchEnvironment := gsmclib.MonoEnvironment{
-						Loader:    environment.Loader.Otherwise(overrideLoader).Otherwise(packfile.Environment.Loader),
-						MCVersion: environment.MCVersion.Otherwise(overrideMCVersion).Otherwise(packfile.Environment.MCVersion),
-						Shader:    environment.Shader.Otherwise(overrideShader).Otherwise(packfile.Environment.Shader),
+						Loader:    environment.Loader.Or(overrideLoader).Or(packfile.Environment.Loader),
+						MCVersion: environment.MCVersion.Or(overrideMCVersion).Or(packfile.Environment.MCVersion),
+						Shader:    environment.Shader.Or(overrideShader).Or(packfile.Environment.Shader),
 					}
 
 					for _, registry := range registries {

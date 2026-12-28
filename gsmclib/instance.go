@@ -2,7 +2,10 @@ package gsmclib
 
 import (
 	"path"
+	"slices"
 )
+
+type Instance map[Type]map[string][]string
 
 const (
 	InstanceDatapackDirpath      string = "datapacks"
@@ -12,32 +15,44 @@ const (
 	InstanceShaderpacksDirpath   string = "shaderpacks"
 )
 
-func ScanInstance(mcdir string) map[Type]map[string]string {
-	return map[Type]map[string]string{
-		DatapackType:     ScanInstanceDatapacks(mcdir),
-		ModType:          ScanInstanceMods(mcdir),
-		PluginType:       ScanInstancePlugins(mcdir),
-		ResourcepackType: ScanInstanceResourcepacks(mcdir),
-		ShaderType:       ScanInstanceShaderpacks(mcdir),
+func ReadInstance(mcdir string) Instance {
+	datapacks := ReadDirFileSHA1s(path.Join(mcdir, InstanceDatapackDirpath))
+	mods := ReadDirFileSHA1s(path.Join(mcdir, InstanceModsDirpath))
+	plugins := ReadDirFileSHA1s(path.Join(mcdir, InstancePluginsDirpath))
+	resourcepacks := ReadDirFileSHA1s(path.Join(mcdir, InstanceResourcepacksDirpath))
+	shaderpacks := ReadDirFileSHA1s(path.Join(mcdir, InstanceShaderpacksDirpath))
+
+	return Instance{
+		DatapackType:     datapacks,
+		ModType:          mods,
+		PluginType:       plugins,
+		ResourcepackType: resourcepacks,
+		ShaderType:       shaderpacks,
 	}
 }
 
-func ScanInstanceDatapacks(mcdir string) map[string]string {
-	return ReadDirFileSHA1s(path.Join(mcdir, InstanceDatapackDirpath))
+func (instance Instance) FileLocations(hash string) []string {
+	var locations []string
+
+	for _, directory := range instance {
+		if files, ok := directory[hash]; ok {
+			locations = slices.Concat(locations, files)
+		}
+	}
+
+	return locations
 }
 
-func ScanInstanceMods(mcdir string) map[string]string {
-	return ReadDirFileSHA1s(path.Join(mcdir, InstanceModsDirpath))
-}
+func (instance Instance) PackageInstallations(hash string, pkg Package) []string {
+	var installations []string
 
-func ScanInstancePlugins(mcdir string) map[string]string {
-	return ReadDirFileSHA1s(path.Join(mcdir, InstancePluginsDirpath))
-}
+	for _, pkgtype := range pkg.Types {
+		if directory, ok := instance[pkgtype]; ok {
+			if files, ok := directory[hash]; ok {
+				installations = slices.Concat(installations, files)
+			}
+		}
+	}
 
-func ScanInstanceResourcepacks(mcdir string) map[string]string {
-	return ReadDirFileSHA1s(path.Join(mcdir, InstanceResourcepacksDirpath))
-}
-
-func ScanInstanceShaderpacks(mcdir string) map[string]string {
-	return ReadDirFileSHA1s(path.Join(mcdir, InstanceShaderpacksDirpath))
+	return installations
 }

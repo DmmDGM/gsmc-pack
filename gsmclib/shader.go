@@ -1,6 +1,10 @@
 package gsmclib
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
+)
 
 type Shader string
 
@@ -14,8 +18,8 @@ const (
 	UnknownShader Shader = "UNKNOWNSHADER"
 )
 
-func MapStringToShader(str string) Shader {
-	switch strings.ToUpper(str) {
+func CoerceShader[T ~string](str T) Shader {
+	switch strings.ToUpper(string(str)) {
 	case string(IrisShader):
 		return IrisShader
 	case string(OptifineShader):
@@ -28,10 +32,6 @@ func MapStringToShader(str string) Shader {
 	}
 }
 
-func (shader Shader) Otherwise(fallback Shader) Shader {
-	if shader == UnknownShader {
-		return fallback
-	}
-
-	return shader
+func (shader Shader) Or(fallback Shader) Shader {
+	return utility.Ternary(shader != UnknownShader, shader, fallback)
 }

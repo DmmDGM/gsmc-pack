@@ -1,14 +1,18 @@
 package gsmclib
 
+import (
+	"github.com/dmmdgm/gsmc-pack/utility"
+)
+
 type Package struct {
 	Environment PolyEnvironment `json:"environment"`
 	Types       []Type          `json:"types"`
 	Upstream    Upstream        `json:"upstream"`
 }
 
-func InitPackage() Package {
+func NewPackage() Package {
 	return Package{
-		Environment: InitPolyEnvironment(),
+		Environment: NewPolyEnvironment(),
 		Types:       []Type{AnyType},
 		Upstream:    InitUpstream(),
 	}
@@ -22,22 +26,16 @@ func NewUnknownPackage() Package {
 	}
 }
 
-func ReinitPackage(pkg Package) Package {
-	pkg.Environment = ReinitPolyEnvironment(pkg.Environment)
+func (pkg Package) WithoutUnknown() Package {
+	pkg.Environment = pkg.Environment.WithoutUnknown()
 
-	var types []Type
-	for _, pkgtype := range pkg.Types {
-		if MapStringToType(string(pkgtype)) != UnknownType {
-			types = append(types, pkgtype)
-		}
-	}
-	if len(types) > 0 {
-		pkg.Types = types
-	} else {
-		pkg.Types = []Type{AnyType}
-	}
+	pkgtypes := utility.FilterSlice(pkg.Types, func(_ int, pkgtype Type) bool {
+		return CoerceType(pkgtype) != UnknownType
+	})
+	pkgtypes = utility.CompactSlice(pkgtypes)
+	pkgtypes = utility.EnsureSlice(pkgtypes, AnyType)
 
-	pkg.Upstream = ReinitUpstream(pkg.Upstream)
+	pkg.Upstream = pkg.Upstream.WithoutUnknown()
 
 	return pkg
 }

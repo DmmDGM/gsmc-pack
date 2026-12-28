@@ -13,13 +13,13 @@ type RatelimitError struct {
 }
 
 func (err *BadPackageError) Error() string {
-	return "invalid package from registry"
+	return "bad package from registry"
 }
 
 func (err *BadResponseError) Error() string {
-	return fmt.Sprintf("unexpected response status (%s)", err.Status)
+	return fmt.Sprintf("bad response from registry (%s)", err.Status)
 }
 
 func (err *RatelimitError) Error() string {
-	return fmt.Sprintf("reached request ratelimit (%d retries)", err.Retries)
+	return fmt.Sprintf("request ratelimit reached (%d retries)", err.Retries)
 }

@@ -25,13 +25,13 @@ func HashFileSHA1(srcpath string) (string, error) {
 	return hex.EncodeToString(hash.Sum(nil)), err
 }
 
-func ReadDirFileSHA1s(dirpath string) map[string]string {
+func ReadDirFileSHA1s(dirpath string) map[string][]string {
 	entries, err := os.ReadDir(dirpath)
 	if err != nil {
 		return nil
 	}
 
-	directory := map[string]string{}
+	directory := map[string][]string{}
 	for _, entry := range entries {
 		entrypath := filepath.Join(dirpath, entry.Name())
 		hash, err := HashFileSHA1(entrypath)
@@ -39,7 +39,11 @@ func ReadDirFileSHA1s(dirpath string) map[string]string {
 			continue
 		}
 
-		directory[entrypath] = hash
+		if entrypaths, ok := directory[hash]; ok {
+			directory[hash] = append(entrypaths, entrypath)
+		} else {
+			directory[hash] = []string{entrypath}
+		}
 	}
 
 	return directory
