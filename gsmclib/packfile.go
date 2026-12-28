@@ -19,6 +19,10 @@ const (
 	DefaultPackfileFilename string = "gsmc-pack.json"
 )
 
+func MarshalPackfile(packfile Packfile) ([]byte, error) {
+	return json.MarshalIndent(packfile, "", "    ")
+}
+
 func NewPackfile() Packfile {
 	return Packfile{
 		Authors:     []string{},
@@ -41,10 +45,6 @@ func NewUnknownPackfile() Packfile {
 		Packages:    map[string]Package{},
 		Version:     "v0.0.0",
 	}
-}
-
-func MarshalPackfile(packfile Packfile) ([]byte, error) {
-	return json.MarshalIndent(packfile, "", "    ")
 }
 
 func ReadPackfile(packfilepath string) (Packfile, error) {

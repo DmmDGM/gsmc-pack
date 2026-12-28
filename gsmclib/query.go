@@ -15,21 +15,21 @@ func ParseQuery(query string) (API, string, *string, *MonoEnvironment) {
 	regexpIDEnvironment := regexp.MustCompile(`^(?:(.+):)?(.+)#(.+(?:\+.+)*)$`)
 	if matches := regexpIDEnvironment.FindStringSubmatch(query); matches != nil {
 		queryAPI, queryID, queryEnvironment := matches[1], matches[2], matches[3]
-		monoenvironment := ParseQueryMonoEnvironment(queryEnvironment)
-		return CoerceAPI(queryAPI), queryID, nil, &monoenvironment
+		environment := ParseQueryEnvironment(queryEnvironment)
+		return CoerceAPI(queryAPI), queryID, nil, &environment
 	}
 
 	regexpID := regexp.MustCompile(`^(?:(.+):)?(.+)$`)
 	if matches := regexpID.FindStringSubmatch(query); matches != nil {
 		queryAPI, queryID := matches[1], matches[2]
-		monoenvironment := ParseQueryMonoEnvironment("")
-		return CoerceAPI(queryAPI), queryID, nil, &monoenvironment
+		environment := ParseQueryEnvironment("")
+		return CoerceAPI(queryAPI), queryID, nil, &environment
 	}
 
 	return UnknownAPI, "", nil, nil
 }
 
-func ParseQueryMonoEnvironment(queryEnvironment string) MonoEnvironment {
+func ParseQueryEnvironment(queryEnvironment string) MonoEnvironment {
 	if queryEnvironment == "" {
 		return NewUnknownMonoEnvironment()
 	}

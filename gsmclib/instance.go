@@ -1,8 +1,9 @@
 package gsmclib
 
 import (
-	"path"
 	"slices"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type Instance map[Type]map[string][]string
@@ -16,11 +17,11 @@ const (
 )
 
 func ReadInstance(mcdir string) Instance {
-	datapacks := ReadDirFileSHA1s(path.Join(mcdir, InstanceDatapackDirpath))
-	mods := ReadDirFileSHA1s(path.Join(mcdir, InstanceModsDirpath))
-	plugins := ReadDirFileSHA1s(path.Join(mcdir, InstancePluginsDirpath))
-	resourcepacks := ReadDirFileSHA1s(path.Join(mcdir, InstanceResourcepacksDirpath))
-	shaderpacks := ReadDirFileSHA1s(path.Join(mcdir, InstanceShaderpacksDirpath))
+	datapacks := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceDatapackDirpath))
+	mods := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceModsDirpath))
+	plugins := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstancePluginsDirpath))
+	resourcepacks := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceResourcepacksDirpath))
+	shaderpacks := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceShaderpacksDirpath))
 
 	return Instance{
 		DatapackType:     datapacks,

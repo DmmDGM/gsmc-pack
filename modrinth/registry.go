@@ -2,21 +2,17 @@ package modrinth
 
 import (
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
+	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type ModrinthRegistry struct{}
 
 func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmclib.Package, error) {
-	hash, err := gsmclib.HashFileSHA1(srcpath)
-
+	hash, err := utility.HashFileSHA1(srcpath)
 	if err != nil {
 		return "", gsmclib.NewUnknownPackage(), err
 	}
 
-	return registry.FetchPackageFromSHA1(hash, retries)
-}
-
-func (registry ModrinthRegistry) FetchPackageFromSHA1(hash string, retries int) (string, gsmclib.Package, error) {
 	version, err := registry.FetchVersionFromSHA1(hash, retries)
 	if err != nil {
 		return "", gsmclib.NewUnknownPackage(), err
