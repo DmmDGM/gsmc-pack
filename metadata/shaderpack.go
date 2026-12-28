@@ -1,11 +1,11 @@
 package metadata
 
 func ReadIrisShaderpack(srcpath string) (Metadata, error) {
-	return NewUnknownMetadata(srcpath), nil
+	return NewMetadata(srcpath), nil
 }
 
 func ReadOptifineShaderpack(srcpath string) (Metadata, error) {
-	return NewUnknownMetadata(srcpath), nil
+	return NewMetadata(srcpath), nil
 }
 
 func ReadShaderpackMetadata(srcpath string) (Metadata, error) {

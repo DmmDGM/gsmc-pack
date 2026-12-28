@@ -3,7 +3,6 @@ package commands
 import (
 	"context"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/format"
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/utility"
@@ -55,12 +54,16 @@ func FileCommand() *cli.Command {
 			for index, file := range files {
 				for _, registry := range registries {
 					if hash, pkg, err := registry.FetchPackageFromFile(file, retries); err == nil {
-						format.PrintFoundPackage(file, index, total, hash, pkg, packfile.Environment)
+						internal.Xprint(file, index, total,
+							func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+						)
 						continue FileLoop
 					}
 				}
 
-				format.PrintMissingPackage(file, index, total)
+				internal.Xprint(file, index, total,
+					func() { internal.XxprintError("No compatible results.") },
+				)
 			}
 
 			return nil

@@ -3,7 +3,6 @@ package commands
 import (
 	"context"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/format"
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/utility"
@@ -83,12 +82,16 @@ func SearchCommand() *cli.Command {
 				case tag != nil:
 					for _, registry := range registries {
 						if hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries); err == nil {
-							format.PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
+							internal.Xprint(query, index, total,
+								func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+							)
 							continue QueryLoop
 						}
 
 						if hash, pkg, err := registry.FetchPackageFromSlugTag(id, *tag, retries); err == nil {
-							format.PrintFoundPackage(query, index, total, hash, pkg, packfile.Environment)
+							internal.Xprint(query, index, total,
+								func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+							)
 							continue QueryLoop
 						}
 					}
@@ -102,19 +105,25 @@ func SearchCommand() *cli.Command {
 					for _, registry := range registries {
 						hashes, pkgs, err := registry.FetchPackagesFromIDEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							format.PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
+							internal.Xprint(query, index, total,
+								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile.Environment) },
+							)
 							continue QueryLoop
 						}
 
 						hashes, pkgs, err = registry.FetchPackagesFromSlugEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							format.PrintFoundPackage(query, index, total, hashes[0], pkgs[hashes[0]], packfile.Environment)
+							internal.Xprint(query, index, total,
+								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile.Environment) },
+							)
 							continue QueryLoop
 						}
 					}
 				}
 
-				format.PrintMissingPackage(query, index, total)
+				internal.Xprint(query, index, total,
+					func() { internal.XxprintError("No compatible results.") },
+				)
 			}
 
 			return nil

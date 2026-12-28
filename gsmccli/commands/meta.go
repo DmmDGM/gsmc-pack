@@ -3,6 +3,10 @@ package commands
 import (
 	"context"
 
+	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
+	"github.com/dmmdgm/gsmc-pack/metadata"
+	"github.com/dmmdgm/gsmc-pack/utility"
 	"github.com/urfave/cli/v3"
 )
 
@@ -18,40 +22,51 @@ func MetaCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			// mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
-			// instance := gsmclib.ReadInstance(mcdir)
-			// packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
-			// packfile, err := gsmclib.ReadPackfile(packfilepath)
-			// if err != nil {
-			// 	return err
-			// }
+			mcdir := cmd.String("mcdir")
+			instance := gsmclib.ReadInstance(mcdir)
 
-			// files := cmd.StringArgs("files")
-			// total := len(files)
+			packfilename := cmd.String("packfile")
+			packfilepath := utility.JoinFilepaths(mcdir, packfilename)
+			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			if err != nil {
+				return err
+			}
 
-			// for index, file := range files {
-			// 	hash, err := gsmclib.HashFileSHA1(file)
-			// 	if err != nil {
-			// 		PrintInvalidMetadata(file, index, total)
-			// 	}
+			files := cmd.StringArgs("files")
+			total := len(files)
 
-			// 	metadata, err := gsmclib.ReadMetadata(file)
-			// 	if err != nil {
-			// 		PrintInvalidMetadata(file, index, total)
-			// 	}
+			for index, file := range files {
+				hash, err := utility.HashFileSHA1(file)
+				if err != nil {
+					internal.Xprint(file, index, total,
+						func() { internal.XxprintError("Bad file.") },
+					)
+					continue
+				}
 
-			// 	locations := instance.FileLocations(hash)
+				metadata, err := metadata.ReadMetadata(file)
+				if err != nil {
+					internal.Xprint(file, index, total,
+						func() { internal.XxprintError("Bad metadata.") },
+					)
+					continue
+				}
 
-			// 	if pkg, ok := packfile.Packages[hash]; ok {
-			// 		installations := instance.PackageInstallations(hash, pkg)
-
-			// 		PrintValidMetadata(index, total, hash, metadata, locations, installations)
-			// 	} else {
-			// 		installations := []string{}
-
-			// 		PrintValidMetadata(index, total, hash, metadata, locations, installations)
-			// 	}
-			// }
+				if pkg, ok := packfile.Packages[hash]; ok {
+					locations := instance.FileLocations(hash)
+					installations := instance.PackageInstallations(hash, pkg)
+					internal.Xprint(file, index, total,
+						func() { internal.XxprintMetadata(hash, metadata, true, locations, installations) },
+						func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+					)
+				} else {
+					locations := instance.FileLocations(hash)
+					installations := []string{}
+					internal.Xprint(file, index, total,
+						func() { internal.XxprintMetadata(hash, metadata, false, locations, installations) },
+					)
+				}
+			}
 
 			return nil
 		},

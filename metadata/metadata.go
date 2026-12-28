@@ -1,5 +1,7 @@
 package metadata
 
+import "path/filepath"
+
 type Metadata struct {
 	Authors     []string `json:"authors"`
 	Description string   `json:"description"`
@@ -8,12 +10,22 @@ type Metadata struct {
 	Version     string   `json:"version"`
 }
 
+func NewMetadata(srcpath string) Metadata {
+	return Metadata{
+		Authors:     []string{},
+		Description: "",
+		ID:          "n/a",
+		Name:        filepath.Base(srcpath),
+		Version:     "v0.0.0",
+	}
+}
+
 func NewUnknownMetadata(srcpath string) Metadata {
 	return Metadata{
 		Authors:     []string{},
 		Description: "",
 		ID:          "unknown",
-		Name:        srcpath,
+		Name:        filepath.Base(srcpath),
 		Version:     "v0.0.0",
 	}
 }
