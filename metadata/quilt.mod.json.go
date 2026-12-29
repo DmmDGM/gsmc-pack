@@ -2,6 +2,7 @@ package metadata
 
 import (
 	"maps"
+	"path/filepath"
 	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/utility"
@@ -28,8 +29,8 @@ func MapQuiltModJSONToMetadata(srcpath string, data QuiltModJSON) (Metadata, err
 	return Metadata{
 		Authors:     authors,
 		Description: data.QuiltLoader.Metadata.Description,
-		ID:          utility.OrStrings(data.QuiltLoader.ID, "unknown"),
-		Name:        utility.OrStrings(data.QuiltLoader.Metadata.Name, srcpath),
+		ID:          utility.OrStrings(data.QuiltLoader.ID, "n/a"),
+		Name:        utility.OrStrings(data.QuiltLoader.Metadata.Name, filepath.Base(srcpath)),
 		Version:     data.QuiltLoader.Version,
 	}, nil
 }

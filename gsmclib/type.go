@@ -13,7 +13,7 @@ const (
 	ModType          Type = "MOD"
 	PluginType       Type = "PLUGIN"
 	ResourcepackType Type = "RESOURCEPACK"
-	ShaderType       Type = "SHADER"
+	ShaderpackType   Type = "SHADERPACK"
 )
 
 const (
@@ -31,8 +31,8 @@ func CoerceType[T ~string](str T) Type {
 		return PluginType
 	case string(ResourcepackType):
 		return ResourcepackType
-	case string(ShaderType):
-		return ShaderType
+	case string(ShaderpackType):
+		return ShaderpackType
 
 	case string(AnyType), "*":
 		return AnyType

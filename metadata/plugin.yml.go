@@ -1,6 +1,8 @@
 package metadata
 
 import (
+	"path/filepath"
+
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
@@ -25,8 +27,8 @@ func MapPluginYAMLToMetadata(srcpath string, data PluginYAML) (Metadata, error) 
 	return Metadata{
 		Authors:     authors,
 		Description: data.Description,
-		ID:          utility.OrStrings(data.Main, "unknown"),
-		Name:        utility.OrStrings(data.Name, srcpath),
+		ID:          utility.OrStrings(data.Main, "n/a"),
+		Name:        utility.OrStrings(data.Name, filepath.Base(srcpath)),
 		Version:     data.Version,
 	}, nil
 }

@@ -1,6 +1,8 @@
 package metadata
 
 import (
+	"path/filepath"
+
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
@@ -29,8 +31,8 @@ func MapFabricModJSONToMetadata(srcpath string, data FabricModJSON) (Metadata, e
 	return Metadata{
 		Authors:     authors,
 		Description: data.Description,
-		ID:          utility.OrStrings(data.ID, data.Name, "unknown"),
-		Name:        utility.OrStrings(data.Name, srcpath),
+		ID:          utility.OrStrings(data.ID, data.Name, "n/a"),
+		Name:        utility.OrStrings(data.Name, filepath.Base(srcpath)),
 		Version:     data.Version,
 	}, nil
 }

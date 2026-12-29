@@ -18,7 +18,7 @@ func MapPackMCMetaToMetadata(srcpath string, data PackMCMeta) (Metadata, error) 
 		Description: data.Pack.Description,
 		ID:          "n/a",
 		Name:        filepath.Base(srcpath),
-		Version:     "v0.0.0",
+		Version:     "",
 	}, nil
 }
 

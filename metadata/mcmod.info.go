@@ -1,6 +1,8 @@
 package metadata
 
 import (
+	"path/filepath"
+
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
@@ -26,8 +28,8 @@ func MapMCModInfoToMetadata(srcpath string, data MCModInfo) (Metadata, error) {
 	return Metadata{
 		Authors:     authors,
 		Description: mod.Description,
-		ID:          utility.OrStrings(mod.ModID, "unknown"),
-		Name:        utility.OrStrings(mod.Name, srcpath),
+		ID:          utility.OrStrings(mod.ModID, "n/a"),
+		Name:        utility.OrStrings(mod.Name, filepath.Base(srcpath)),
 		Version:     mod.Version,
 	}, nil
 }

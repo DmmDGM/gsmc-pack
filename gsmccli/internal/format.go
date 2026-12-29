@@ -66,43 +66,60 @@ func Xprint(title string, index, total int, xxprints ...func()) {
 	}
 }
 
-func XxprintError(err string) {
-	indent, margin := 1, 7
+func XxprintEntry(entry Entry) {
+	if entry.Exists {
+		Hprintf("Name (ID):", 1, 11, "%s (%s)\n", entry.Name, entry.ID)
 
-	Hprintf("Error:", indent, margin, "%s\n", err)
-}
+		HprintSlice("Locations:", 1, 11, entry.Locations, 1)
+	}
 
-func XxprintMetadata(hash string, metadata metadata.Metadata, tracked bool, locations []string, installations []string) {
-	indent, margin, onewrap := 1, utility.Ternary(tracked, 15, 13), 1
+	if entry.Tracked {
+		Hprintf("Upstream:", 1, 11, "%s\n", entry.Upstream)
 
-	Hprintf("Name (ID):", indent, margin, "%s (%s)\n", metadata.Name, metadata.ID)
+		HprintSlice("Types:", 1, 11, entry.Types, 10)
+	}
 
-	Hprintf("Hash:", indent, margin, "%s (SHA1)\n", hash)
+	existsStatus := utility.Ternary(entry.Exists, "YES", "NO")
 
-	HprintSlice("Authors:", indent, margin, metadata.Authors, 10)
+	Hprintf("Exists:", 1, 11, "%s\n", existsStatus)
 
-	Hprintf("Description:", indent, margin, "%s\n", metadata.Description)
+	trackedStatus := utility.Ternary(entry.Tracked, "YES", "NO")
 
-	Hprintf("Version:", indent, margin, "%s\n", metadata.Version)
+	Hprintf("Tracked:", 1, 11, "%s\n", trackedStatus)
 
-	trackedStatus := utility.Ternary(tracked, "YES", "NO")
-
-	Hprintf("Tracked:", indent, margin, "%s\n", trackedStatus)
-
-	HprintSlice("Locations:", indent, margin, locations, onewrap)
-
-	if tracked {
-		HprintSlice("Installations:", indent, margin, installations, onewrap)
+	if entry.Tracked {
+		installedStatus := utility.Ternary(entry.Installed, "YES", "NO")
+		Hprintf("Installed:", 1, 11, "%s\n", installedStatus)
 	}
 }
 
+func XxprintError(err string) {
+	Hprintf("Error:", 1, 7, "%s\n", err)
+}
+
+func XxprintMetadata(hash string, metadata metadata.Metadata, tracked bool, locations []string) {
+	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", metadata.Name, metadata.ID)
+
+	Hprintf("Hash:", 1, 13, "%s (SHA1)\n", hash)
+
+	HprintSlice("Authors:", 1, 13, metadata.Authors, 10)
+
+	Hprintf("Description:", 1, 13, "%s\n", metadata.Description)
+
+	Hprintf("Version:", 1, 13, "%s\n", metadata.Version)
+
+	HprintSlice("Locations:", 1, 13, locations, 1)
+
+	trackedStatus := utility.Ternary(tracked, "YES", "NO")
+
+	Hprintf("Tracked:", 1, 13, "%s\n", trackedStatus)
+}
+
 func XxprintPackage(hash string, pkg gsmclib.Package, environment gsmclib.MonoEnvironment) {
-	indent, margin, longwrap := 1, 13, 10
+	Hprintf("Hash:", 1, 13, "%s (SHA1)\n", hash)
 
-	Hprintf("Hash:", indent, margin, "%s (SHA1)\n", hash)
-
-	Hprintf("Upstream:", indent, margin, "%s (%s@%s)\n", pkg.Upstream.API, pkg.Upstream.ID, pkg.Upstream.Tag)
-	Hprintf("", indent, margin, "%s\n", pkg.Upstream.URL)
+	Hprintf("Upstream:", 1, 13, "%s (%s@%s)\n", pkg.Upstream.API, pkg.Upstream.ID, pkg.Upstream.Tag)
+	Hprintf("", 1, 13, "%s\n", pkg.Upstream.URL)
 
 	isLoaderCompatible := environment.IsCompatibleWithLoaders(pkg.Environment.Loaders)
 	loaderCompatibility := utility.Ternary(isLoaderCompatible, "OK", "ERR")
@@ -119,7 +136,7 @@ func XxprintPackage(hash string, pkg gsmclib.Package, environment gsmclib.MonoEn
 	isEnvironmentCompatible := isLoaderCompatible && isMCVersionCompatible && isShaderCompatible
 	environmentCompatibility := utility.Ternary(isEnvironmentCompatible, "COMPATIBLE", "INCOMPATIBLE")
 
-	Hprintf("Environment:", indent, margin, "%s (running %s got %s [%s] | running %s got %s [%s] | running %s got %s [%s])\n",
+	Hprintf("Environment:", 1, 13, "%s (running %s got %s [%s] | running %s got %s [%s] | running %s got %s [%s])\n",
 		environmentCompatibility,
 		environment.Loader, compatibleLoader, loaderCompatibility,
 		environment.MCVersion, compatibleMCVersion, mcversionCompatibility,
@@ -127,22 +144,22 @@ func XxprintPackage(hash string, pkg gsmclib.Package, environment gsmclib.MonoEn
 	)
 
 	if len(pkg.Environment.Loaders) > 0 {
-		HprintSlice("Supports:", indent, margin, pkg.Environment.Loaders, longwrap, compatibleLoader)
+		HprintSlice("Supports:", 1, 13, pkg.Environment.Loaders, 10, compatibleLoader)
 	} else {
-		Hprintf("Supports:", indent, margin, "%s*\n", gsmclib.NoLoader)
+		Hprintf("Supports:", 1, 13, "%s*\n", gsmclib.NoLoader)
 	}
 
 	if len(pkg.Environment.Shaders) > 0 {
-		HprintSlice("", indent, margin, pkg.Environment.Shaders, longwrap, compatibleShader)
+		HprintSlice("", 1, 13, pkg.Environment.Shaders, 10, compatibleShader)
 	} else {
-		Hprintf("", indent, margin, "%s*\n", gsmclib.NoShader)
+		Hprintf("", 1, 13, "%s*\n", gsmclib.NoShader)
 	}
 
 	if len(pkg.Environment.MCVersions) > 0 {
-		HprintSlice("", indent, margin, pkg.Environment.MCVersions, longwrap, compatibleMCVersion)
+		HprintSlice("", 1, 13, pkg.Environment.MCVersions, 10, compatibleMCVersion)
 	} else {
-		Hprintf("", indent, margin, "%s*\n", gsmclib.LatestMCVersion)
+		Hprintf("", 1, 13, "%s*\n", gsmclib.LatestMCVersion)
 	}
 
-	HprintSlice("Types:", indent, margin, pkg.Types, longwrap, gsmclib.UnknownType)
+	HprintSlice("Types:", 1, 13, pkg.Types, 10, gsmclib.UnknownType)
 }

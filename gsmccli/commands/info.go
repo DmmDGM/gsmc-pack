@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -52,18 +53,21 @@ func InfoCommand() *cli.Command {
 					continue
 				}
 
+				var locations []string
+				for _, directory := range instance {
+					if files, ok := directory[hash]; ok {
+						locations = slices.Concat(locations, files)
+					}
+				}
+
 				if pkg, ok := packfile.Packages[hash]; ok {
-					locations := instance.FileLocations(hash)
-					installations := instance.PackageInstallations(hash, pkg)
 					internal.Xprint(file, index, total,
-						func() { internal.XxprintMetadata(hash, metadata, true, locations, installations) },
+						func() { internal.XxprintMetadata(hash, metadata, true, locations) },
 						func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 					)
 				} else {
-					locations := instance.FileLocations(hash)
-					installations := []string{}
 					internal.Xprint(file, index, total,
-						func() { internal.XxprintMetadata(hash, metadata, false, locations, installations) },
+						func() { internal.XxprintMetadata(hash, metadata, false, locations) },
 					)
 				}
 			}

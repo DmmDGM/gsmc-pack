@@ -64,7 +64,7 @@ func MapModrinthLoadersToTypes(mloaders []string) []gsmclib.Type {
 				pkgtypes = append(pkgtypes, gsmclib.PluginType)
 			}
 		} else if _, ok := ShaderMapper[mloader]; ok {
-			pkgtypes = append(pkgtypes, gsmclib.ShaderType)
+			pkgtypes = append(pkgtypes, gsmclib.ShaderpackType)
 		} else if mloader == ResourcepackMapper {
 			pkgtypes = append(pkgtypes, gsmclib.ResourcepackType)
 		}

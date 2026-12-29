@@ -1,6 +1,10 @@
 package metadata
 
-import "github.com/dmmdgm/gsmc-pack/utility"
+import (
+	"path/filepath"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
+)
 
 type ModsTOML struct {
 	Mods []struct {
@@ -29,8 +33,8 @@ func MapModsTOMLToMetadata(srcpath string, data ModsTOML) (Metadata, error) {
 	return Metadata{
 		Authors:     authors,
 		Description: mod.Description,
-		ID:          utility.OrStrings(mod.ModID, "unknown"),
-		Name:        utility.OrStrings(mod.DisplayName, mod.ModID, srcpath),
+		ID:          utility.OrStrings(mod.ModID, "n/a"),
+		Name:        utility.OrStrings(mod.DisplayName, mod.ModID, filepath.Base(srcpath)),
 		Version:     mod.Version,
 	}, nil
 }

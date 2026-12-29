@@ -16,7 +16,7 @@ func NewMetadata(srcpath string) Metadata {
 		Description: "",
 		ID:          "n/a",
 		Name:        filepath.Base(srcpath),
-		Version:     "v0.0.0",
+		Version:     "",
 	}
 }
 
@@ -26,7 +26,7 @@ func NewUnknownMetadata(srcpath string) Metadata {
 		Description: "",
 		ID:          "unknown",
 		Name:        filepath.Base(srcpath),
-		Version:     "v0.0.0",
+		Version:     "",
 	}
 }
 

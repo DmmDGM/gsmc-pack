@@ -68,7 +68,7 @@ func SearchCommand() *cli.Command {
 			total := len(queries)
 
 			retries := cmd.Int("retries")
-			overrideAPI := gsmclib.CoerceAPI(cmd.String("api"))
+			overrideAPI := gsmclib.CoerceAPI(cmd.String("api")).Or(gsmclib.AnyAPI)
 			overrideLoader := gsmclib.CoerceLoader(cmd.String("loader"))
 			overrideMCVersion := gsmclib.CoerceMCVersion(cmd.String("mcversion"))
 			overrideShader := gsmclib.CoerceShader(cmd.String("shader"))
@@ -76,7 +76,7 @@ func SearchCommand() *cli.Command {
 		QueryLoop:
 			for index, query := range queries {
 				api, id, tag, environment := gsmclib.ParseQuery(query)
-				registries := internal.PickRegistries([]gsmclib.API{api.Or(overrideAPI).Or(gsmclib.AnyAPI)})
+				registries := internal.PickRegistries([]gsmclib.API{api.Or(overrideAPI)})
 
 				switch true {
 				case tag != nil:

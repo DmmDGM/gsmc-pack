@@ -8,7 +8,7 @@
 - [ ] `gsmc-pack update [..packages] [--file-only|--package-only] [--dry-run] [--parallel=SIZE]`
 - [ ] `gsmc-pack remove <..packages> [--file-only|--package-only] [--dry-run]`
 - [ ] `gsmc-pack stat`
-- [ ] `gsmc-pack list`
+- [x] `gsmc-pack list`
 - [x] `gsmc-pack info <..files>`
 - [x] `gsmc-pack file <..files>`
 - [x] `gsmc-pack search <..queries>`
