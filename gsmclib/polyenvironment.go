@@ -28,22 +28,19 @@ func NewUnknownPolyEnvironment() PolyEnvironment {
 
 func (polyenvironment PolyEnvironment) WithoutUnknown() PolyEnvironment {
 	loaderFilter := func(_ int, loader Loader) bool { return CoerceLoader(loader) != UnknownLoader }
-	loaders := utility.FilterFuncSlice(polyenvironment.Loaders, loaderFilter)
-	loaders = utility.CompactSlice(loaders)
-	loaders = utility.EnsureSlice(loaders, NoLoader)
-	polyenvironment.Loaders = loaders
+	polyenvironment.Loaders = utility.FilterFuncSlice(polyenvironment.Loaders, loaderFilter)
+	polyenvironment.Loaders = utility.CompactSlice(polyenvironment.Loaders)
+	polyenvironment.Loaders = utility.EnsureSlice(polyenvironment.Loaders, NoLoader)
 
 	mcversionFilter := func(_ int, mcversion MCVersion) bool { return CoerceMCVersion(mcversion) != UnknownMCVersion }
-	mcversions := utility.FilterFuncSlice(polyenvironment.MCVersions, mcversionFilter)
-	mcversions = utility.CompactSlice(mcversions)
-	mcversions = utility.EnsureSlice(mcversions, LatestMCVersion)
-	polyenvironment.MCVersions = mcversions
+	polyenvironment.MCVersions = utility.FilterFuncSlice(polyenvironment.MCVersions, mcversionFilter)
+	polyenvironment.MCVersions = utility.CompactSlice(polyenvironment.MCVersions)
+	polyenvironment.MCVersions = utility.EnsureSlice(polyenvironment.MCVersions, LatestMCVersion)
 
 	shaderFilter := func(_ int, shader Shader) bool { return CoerceShader(shader) != UnknownShader }
-	shaders := utility.FilterFuncSlice(polyenvironment.Shaders, shaderFilter)
-	shaders = utility.CompactSlice(shaders)
-	shaders = utility.EnsureSlice(shaders, NoShader)
-	polyenvironment.Shaders = shaders
+	polyenvironment.Shaders = utility.FilterFuncSlice(polyenvironment.Shaders, shaderFilter)
+	polyenvironment.Shaders = utility.CompactSlice(polyenvironment.Shaders)
+	polyenvironment.Shaders = utility.EnsureSlice(polyenvironment.Shaders, NoShader)
 
 	return polyenvironment
 }

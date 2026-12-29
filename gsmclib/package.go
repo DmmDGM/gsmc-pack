@@ -30,10 +30,9 @@ func (pkg Package) WithoutUnknown() Package {
 	pkg.Environment = pkg.Environment.WithoutUnknown()
 
 	pkgtypeFilter := func(_ int, pkgtype Type) bool { return CoerceType(pkgtype) != UnknownType }
-	pkgtypes := utility.FilterFuncSlice(pkg.Types, pkgtypeFilter)
-	pkgtypes = utility.CompactSlice(pkgtypes)
-	pkgtypes = utility.EnsureSlice(pkgtypes, AnyType)
-	pkg.Types = pkgtypes
+	pkg.Types = utility.FilterFuncSlice(pkg.Types, pkgtypeFilter)
+	pkg.Types = utility.CompactSlice(pkg.Types)
+	pkg.Types = utility.EnsureSlice(pkg.Types, AnyType)
 
 	pkg.Upstream = pkg.Upstream.WithoutUnknown()
 

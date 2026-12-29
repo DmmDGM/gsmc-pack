@@ -38,9 +38,7 @@ func InitCommand() *cli.Command {
 			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
 			packfilepath := utility.JoinFilepaths(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
-			found := err == nil
-
-			if found {
+			if err == nil {
 				if cmd.Bool("new") {
 					if !cmd.Bool("yes") && !internal.AskfYes("Packfile '%s' already exists, start over?", packfilepath) {
 						fmt.Println("Initialization canceled.")
@@ -72,9 +70,7 @@ func InitCommand() *cli.Command {
 			if !cmd.Bool("yes") && !internal.AskfYes("Write to packfile '%s'?", packfilepath) {
 				fmt.Println("Initialization canceled.")
 				return nil
-			}
-
-			if err = gsmclib.WritePackfile(packfilepath, packfile); err != nil {
+			} else if err = gsmclib.WritePackfile(packfilepath, packfile); err != nil {
 				return err
 			} else {
 				fmt.Printf("Initialized packfile '%s'!\n", packfilepath)

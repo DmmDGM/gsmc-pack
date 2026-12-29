@@ -58,8 +58,7 @@ func ListEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) map[strin
 			} else {
 				id, name := "n/a", filepath.Base(files[0])
 				if metadata, err := metadata.ReadMetadata(files[0]); err == nil {
-					id = metadata.ID
-					name = metadata.Name
+					id, name = metadata.ID, metadata.Name
 				}
 
 				entries[hash] = Entry{

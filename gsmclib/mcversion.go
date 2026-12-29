@@ -10,7 +10,12 @@ const (
 )
 
 func CoerceMCVersion[T ~string](str T) MCVersion {
-	return utility.Ternary(len(str) > 0, MCVersion(str), UnknownMCVersion)
+	switch true {
+	case len(str) > 0:
+		return MCVersion(str)
+	default:
+		return UnknownMCVersion
+	}
 }
 
 func (mcversion MCVersion) Or(fallback MCVersion) MCVersion {

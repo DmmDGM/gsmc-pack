@@ -76,7 +76,7 @@ func SearchCommand() *cli.Command {
 		QueryLoop:
 			for index, query := range queries {
 				api, id, tag, environment := gsmclib.ParseQuery(query)
-				registries := internal.PickRegistries([]gsmclib.API{api.Or(overrideAPI)})
+				registries := internal.PickRegistries(api.Or(overrideAPI))
 
 				switch true {
 				case tag != nil:

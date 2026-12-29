@@ -2,6 +2,8 @@ package gsmclib
 
 import (
 	"slices"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type MonoEnvironment struct {
@@ -27,73 +29,51 @@ func NewUnknownMonoEnvironment() MonoEnvironment {
 }
 
 func (monoenvironment MonoEnvironment) IsCompatibleWithLoaders(loaders []Loader) bool {
-	switch true {
-	case monoenvironment.Loader == UnknownLoader:
-		return false
-	case
-		slices.Contains(loaders, monoenvironment.Loader),
-		slices.Contains(loaders, NoLoader):
-		return true
-	default:
+	if monoenvironment.Loader == UnknownLoader {
 		return false
 	}
+
+	return slices.Contains(loaders, monoenvironment.Loader) || slices.Contains(loaders, NoLoader)
 }
 
 func (monoenvironment MonoEnvironment) IsCompatibleWithMCVersions(mcversions []MCVersion) bool {
-	switch true {
-	case monoenvironment.MCVersion == UnknownMCVersion:
-		return false
-	case slices.Contains(mcversions, monoenvironment.MCVersion):
-		return true
-	default:
+	if monoenvironment.MCVersion == UnknownMCVersion {
 		return false
 	}
+
+	return slices.Contains(mcversions, monoenvironment.MCVersion)
 }
 
 func (monoenvironment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) bool {
-	switch true {
-	case monoenvironment.Shader == UnknownShader:
-		return false
-	case
-		slices.Contains(shaders, monoenvironment.Shader),
-		slices.Contains(shaders, NoShader):
-		return true
-	default:
+	if monoenvironment.Shader == UnknownShader {
 		return false
 	}
+
+	return slices.Contains(shaders, monoenvironment.Shader) || slices.Contains(shaders, NoShader)
 }
 
 func (monoenvironment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loader {
-	switch true {
-	case slices.Contains(loaders, monoenvironment.Loader):
+	if slices.Contains(loaders, monoenvironment.Loader) {
 		return monoenvironment.Loader
-	case len(loaders) > 0:
-		return loaders[0]
-	default:
-		return NoLoader
 	}
+
+	return utility.Ternary(len(loaders) > 0, loaders[0], NoLoader)
 }
 
 func (monoenvironment MonoEnvironment) WhichCompatibleMCVersion(mcversions []MCVersion) MCVersion {
-	switch true {
-	case slices.Contains(mcversions, monoenvironment.MCVersion):
+	if slices.Contains(mcversions, monoenvironment.MCVersion) {
 		return monoenvironment.MCVersion
-	case len(mcversions) > 0:
-		return mcversions[0]
-	default:
-		return LatestMCVersion
 	}
+
+	return utility.Ternary(len(mcversions) > 0, mcversions[0], LatestMCVersion)
 }
 
 func (monoenvironment MonoEnvironment) WhichCompatibleShader(shaders []Shader) Shader {
-	switch true {
-	case slices.Contains(shaders, monoenvironment.Shader):
+	if slices.Contains(shaders, monoenvironment.Shader) {
 		return monoenvironment.Shader
-	case len(shaders) > 0:
-		return shaders[0]
-	default:
-		return NoShader
 	}
+
+	return utility.Ternary(len(shaders) > 0, shaders[0], NoShader)
 }
 
 func (monoenvironment MonoEnvironment) WithoutUnknown() MonoEnvironment {

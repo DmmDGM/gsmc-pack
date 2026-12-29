@@ -36,12 +36,19 @@ func ParseQueryEnvironment(queryEnvironment string) MonoEnvironment {
 
 	environment := NewUnknownMonoEnvironment()
 	for override := range strings.SplitSeq(queryEnvironment, "+") {
-		if overrideLoader := CoerceLoader(override); overrideLoader != UnknownLoader {
-			environment.Loader = overrideLoader
-		} else if overrideShader := CoerceShader(override); overrideShader != UnknownShader {
-			environment.Shader = overrideShader
-		} else if overrideMCVersion := CoerceMCVersion(override); overrideMCVersion != UnknownMCVersion {
-			environment.MCVersion = overrideMCVersion
+		if loader := CoerceLoader(override); loader != UnknownLoader {
+			environment.Loader = loader
+			continue
+		}
+
+		if shader := CoerceShader(override); shader != UnknownShader {
+			environment.Shader = shader
+			continue
+		}
+
+		if mcversion := CoerceMCVersion(override); mcversion != UnknownMCVersion {
+			environment.MCVersion = mcversion
+			continue
 		}
 	}
 

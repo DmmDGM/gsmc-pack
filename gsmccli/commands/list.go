@@ -23,6 +23,12 @@ func ListCommand() *cli.Command {
 				HideDefault: true,
 			},
 			&cli.BoolFlag{
+				Name:    "exists",
+				Aliases: []string{"e"},
+				Value:   false,
+				Usage:   "exists only",
+			},
+			&cli.BoolFlag{
 				Name:    "tracked",
 				Aliases: []string{"t"},
 				Value:   false,
@@ -46,12 +52,6 @@ func ListCommand() *cli.Command {
 				Value:   false,
 				Usage:   "not installed only",
 			},
-			&cli.BoolFlag{
-				Name:    "exists",
-				Aliases: []string{"e"},
-				Value:   false,
-				Usage:   "exists only",
-			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			mcdir := cmd.String("mcdir")
@@ -64,20 +64,20 @@ func ListCommand() *cli.Command {
 				return err
 			}
 
+			exists := cmd.Bool("exists")
 			tracked, untracked := cmd.Bool("tracked"), cmd.Bool("untracked")
 			installed, notinstalled := cmd.Bool("installed"), cmd.Bool("not-installed")
-			exists := cmd.Bool("exists")
 			overrideType := gsmclib.CoerceType(cmd.String("type")).Or(gsmclib.AnyType)
 
 			entries := internal.ListEntries(packfile, instance)
 			entries = utility.FilterFuncMap(entries, func(_ string, entry internal.Entry) bool {
 				switch true {
 				case
+					exists && !entry.Exists,
 					tracked && !untracked && !entry.Tracked,
 					!tracked && untracked && entry.Tracked,
 					installed && !notinstalled && !entry.Installed,
 					!installed && notinstalled && entry.Installed,
-					exists && !entry.Exists,
 					overrideType != gsmclib.AnyType && !slices.Contains(entry.Types, overrideType):
 					return false
 				default:

@@ -1,7 +1,6 @@
 package metadata
 
 import (
-	"fmt"
 	"path/filepath"
 )
 
@@ -26,8 +25,6 @@ func ReadPackMCMetaMetadata(srcpath string) (Metadata, error) {
 	var data PackMCMeta
 	if err := DecodeJSONInArchive(srcpath, "pack.mcmeta", &data); err == nil {
 		return MapPackMCMetaToMetadata(srcpath, data)
-	} else {
-		fmt.Println(err)
 	}
 
 	return NewUnknownMetadata(srcpath), &BadMetadataError{}

@@ -48,7 +48,7 @@ func FileCommand() *cli.Command {
 
 			retries := cmd.Int("retries")
 			overrideAPI := gsmclib.CoerceAPI(cmd.String("api")).Or(gsmclib.AnyAPI)
-			registries := internal.PickRegistries([]gsmclib.API{overrideAPI})
+			registries := internal.PickRegistries(overrideAPI)
 
 		FileLoop:
 			for index, file := range files {

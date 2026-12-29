@@ -1,8 +1,6 @@
 package internal
 
 import (
-	"fmt"
-
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/modrinth"
 )
@@ -13,7 +11,7 @@ var (
 	}
 )
 
-func PickRegistries(apis []gsmclib.API) map[gsmclib.API]gsmclib.Registry {
+func PickRegistries(apis ...gsmclib.API) map[gsmclib.API]gsmclib.Registry {
 	registries := map[gsmclib.API]gsmclib.Registry{}
 
 	for _, api := range apis {
@@ -25,8 +23,6 @@ func PickRegistries(apis []gsmclib.API) map[gsmclib.API]gsmclib.Registry {
 			registries[api] = registry
 		}
 	}
-
-	fmt.Println(apis, registries)
 
 	return registries
 }
