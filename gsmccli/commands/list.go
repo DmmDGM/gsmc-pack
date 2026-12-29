@@ -2,7 +2,6 @@ package commands
 
 import (
 	"context"
-	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -15,18 +14,11 @@ func ListCommand() *cli.Command {
 		Name:  "list",
 		Usage: "Lists all tracked and untracked packages in the Minecraft directory",
 		Flags: []cli.Flag{
-			&cli.StringFlag{
-				Name:        "type",
-				Aliases:     []string{"T"},
-				Value:       string(gsmclib.UnknownType),
-				Usage:       "type override",
-				HideDefault: true,
-			},
 			&cli.BoolFlag{
-				Name:    "exists",
-				Aliases: []string{"e"},
+				Name:    "found",
+				Aliases: []string{"f"},
 				Value:   false,
-				Usage:   "exists only",
+				Usage:   "found only",
 			},
 			&cli.BoolFlag{
 				Name:    "tracked",
@@ -64,21 +56,19 @@ func ListCommand() *cli.Command {
 				return err
 			}
 
-			exists := cmd.Bool("exists")
+			found := cmd.Bool("found")
 			tracked, untracked := cmd.Bool("tracked"), cmd.Bool("untracked")
 			installed, notinstalled := cmd.Bool("installed"), cmd.Bool("not-installed")
-			overrideType := gsmclib.CoerceType(cmd.String("type")).Or(gsmclib.AnyType)
 
 			entries := internal.ListEntries(packfile, instance)
 			entries = utility.FilterFuncMap(entries, func(_ string, entry internal.Entry) bool {
 				switch true {
 				case
-					exists && !entry.Exists,
+					found && !entry.Found,
 					tracked && !untracked && !entry.Tracked,
 					!tracked && untracked && entry.Tracked,
 					installed && !notinstalled && !entry.Installed,
-					!installed && notinstalled && entry.Installed,
-					overrideType != gsmclib.AnyType && !slices.Contains(entry.Types, overrideType):
+					!installed && notinstalled && entry.Installed:
 					return false
 				default:
 					return true
@@ -88,7 +78,7 @@ func ListCommand() *cli.Command {
 			index, total := 0, len(entries)
 
 			for hash, entry := range entries {
-				internal.Xprint(hash, index, total,
+				internal.XprintBlock(hash, index, total,
 					func() { internal.XxprintEntry(entry) },
 				)
 

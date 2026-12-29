@@ -1,22 +1,20 @@
 package internal
 
 import (
-	"path/filepath"
 	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/metadata"
+	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type Entry struct {
-	Exists    bool
-	ID        string
+	Found     bool
 	Installed bool
 	Locations []string
-	Name      string
+	Metadata  metadata.Metadata
+	Package   gsmclib.Package
 	Tracked   bool
-	Types     []gsmclib.Type
-	Upstream  string
 }
 
 func ListEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) map[string]Entry {
@@ -24,53 +22,54 @@ func ListEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) map[strin
 
 	for hash, pkg := range packfile.Packages {
 		entries[hash] = Entry{
-			Exists:    false,
-			ID:        "n/a",
+			Found:     false,
 			Installed: false,
 			Locations: []string{},
-			Name:      "n/a",
+			Metadata:  metadata.NewUnknownMetadata(""),
+			Package:   pkg,
 			Tracked:   true,
-			Types:     pkg.Types,
-			Upstream:  pkg.Upstream.URL,
 		}
 	}
 
 	for pkgtype, directory := range instance {
 		for hash, files := range directory {
 			if entry, ok := entries[hash]; ok {
-				if !entry.Exists {
-					if metadata, err := metadata.ReadMetadata(files[0]); err == nil {
-						entry.ID, entry.Name = metadata.ID, metadata.Name
-					}
-
-					entry.Exists = true
-				}
-
-				if entry.Tracked {
-					if pkg, ok := packfile.Packages[hash]; ok && slices.Contains(pkg.Types, pkgtype) {
-						entry.Installed = true
-					}
+				if entry.Tracked && !entry.Installed {
+					entry.Installed = utility.ContainsSlice(entry.Package.Types, pkgtype, gsmclib.AnyType)
 				}
 
 				entry.Locations = slices.Concat(entry.Locations, files)
 
-				entries[hash] = entry
-			} else {
-				id, name := "n/a", filepath.Base(files[0])
-				if metadata, err := metadata.ReadMetadata(files[0]); err == nil {
-					id, name = metadata.ID, metadata.Name
+				if !entry.Found {
+					entry.Found = true
+
+					for _, file := range files {
+						if metadata, err := metadata.ReadMetadata(file); err == nil {
+							entry.Metadata = metadata
+							break
+						}
+					}
 				}
 
-				entries[hash] = Entry{
-					Exists:    true,
-					ID:        id,
+				entries[hash] = entry
+			} else {
+				entry = Entry{
+					Found:     true,
 					Installed: false,
 					Locations: files,
-					Name:      name,
+					Metadata:  metadata.NewUnknownMetadata(""),
+					Package:   gsmclib.NewUnknownPackage(),
 					Tracked:   false,
-					Types:     []gsmclib.Type{},
-					Upstream:  "",
 				}
+
+				for _, file := range files {
+					if metadata, err := metadata.ReadMetadata(file); err == nil {
+						entry.Metadata = metadata
+						break
+					}
+				}
+
+				entries[hash] = entry
 			}
 		}
 	}

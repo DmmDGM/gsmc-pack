@@ -54,14 +54,14 @@ func FileCommand() *cli.Command {
 			for index, file := range files {
 				for _, registry := range registries {
 					if hash, pkg, err := registry.FetchPackageFromFile(file, retries); err == nil {
-						internal.Xprint(file, index, total,
+						internal.XprintBlock(file, index, total,
 							func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 						)
 						continue FileLoop
 					}
 				}
 
-				internal.Xprint(file, index, total,
+				internal.XprintBlock(file, index, total,
 					func() { internal.XxprintError("No compatible results.") },
 				)
 			}

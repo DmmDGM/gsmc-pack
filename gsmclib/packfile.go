@@ -3,6 +3,8 @@ package gsmclib
 import (
 	"encoding/json"
 	"os"
+
+	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type Packfile struct {
@@ -20,7 +22,7 @@ const (
 )
 
 func MarshalPackfile(packfile Packfile) ([]byte, error) {
-	return json.MarshalIndent(packfile, "", "    ")
+	return json.MarshalIndent(packfile, "", utility.Indent(1))
 }
 
 func NewPackfile() Packfile {
@@ -28,10 +30,10 @@ func NewPackfile() Packfile {
 		Authors:     []string{},
 		Description: "",
 		Environment: NewMonoEnvironment(),
-		ID:          "packfile",
+		ID:          "n/a",
 		Name:        "",
 		Packages:    map[string]Package{},
-		Version:     "v0.0.0",
+		Version:     "",
 	}
 }
 
@@ -40,10 +42,10 @@ func NewUnknownPackfile() Packfile {
 		Authors:     []string{},
 		Description: "",
 		Environment: NewUnknownMonoEnvironment(),
-		ID:          "packfile",
+		ID:          "unknown",
 		Name:        "",
 		Packages:    map[string]Package{},
-		Version:     "v0.0.0",
+		Version:     "",
 	}
 }
 

@@ -82,14 +82,14 @@ func SearchCommand() *cli.Command {
 				case tag != nil:
 					for _, registry := range registries {
 						if hash, pkg, err := registry.FetchPackageFromIDTag(id, *tag, retries); err == nil {
-							internal.Xprint(query, index, total,
+							internal.XprintBlock(query, index, total,
 								func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 							)
 							continue QueryLoop
 						}
 
 						if hash, pkg, err := registry.FetchPackageFromSlugTag(id, *tag, retries); err == nil {
-							internal.Xprint(query, index, total,
+							internal.XprintBlock(query, index, total,
 								func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 							)
 							continue QueryLoop
@@ -105,7 +105,7 @@ func SearchCommand() *cli.Command {
 					for _, registry := range registries {
 						hashes, pkgs, err := registry.FetchPackagesFromIDEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							internal.Xprint(query, index, total,
+							internal.XprintBlock(query, index, total,
 								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile.Environment) },
 							)
 							continue QueryLoop
@@ -113,7 +113,7 @@ func SearchCommand() *cli.Command {
 
 						hashes, pkgs, err = registry.FetchPackagesFromSlugEnvironment(id, searchEnvironment, retries)
 						if err == nil && len(hashes) > 0 {
-							internal.Xprint(query, index, total,
+							internal.XprintBlock(query, index, total,
 								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile.Environment) },
 							)
 							continue QueryLoop
@@ -121,7 +121,7 @@ func SearchCommand() *cli.Command {
 					}
 				}
 
-				internal.Xprint(query, index, total,
+				internal.XprintBlock(query, index, total,
 					func() { internal.XxprintError("No compatible results.") },
 				)
 			}

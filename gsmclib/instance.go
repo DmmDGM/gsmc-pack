@@ -7,11 +7,11 @@ import (
 type Instance map[Type]map[string][]string
 
 const (
-	InstanceDatapackDirpath      string = "datapacks"
-	InstanceModsDirpath          string = "mods"
-	InstancePluginsDirpath       string = "plugins"
-	InstanceResourcepacksDirpath string = "resourcepacks"
-	InstanceShaderpacksDirpath   string = "shaderpacks"
+	InstanceDatapackDirpath      string = "datapacks/"
+	InstanceModsDirpath          string = "mods/"
+	InstancePluginsDirpath       string = "plugins/"
+	InstanceResourcepacksDirpath string = "resourcepacks/"
+	InstanceShaderpacksDirpath   string = "shaderpacks/"
 )
 
 func ReadInstance(mcdir string) Instance {

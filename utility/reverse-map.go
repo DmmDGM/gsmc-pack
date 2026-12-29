@@ -1,10 +1,10 @@
 package utility
 
-func ReverseMap[Key comparable, Value comparable](forward map[Key]Value) map[Value]Key {
-	backward := make(map[Value]Key, len(forward))
-	for key, value := range forward {
-		backward[value] = key
+func ReverseMap[Key comparable, Value comparable](hashmap map[Key]Value) map[Value]Key {
+	reversed := make(map[Value]Key, len(hashmap))
+	for key, value := range hashmap {
+		reversed[value] = key
 	}
 
-	return backward
+	return reversed
 }

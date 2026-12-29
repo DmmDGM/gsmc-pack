@@ -39,7 +39,7 @@ func InfoCommand() *cli.Command {
 			for index, file := range files {
 				hash, err := utility.HashFileSHA1(file)
 				if err != nil {
-					internal.Xprint(file, index, total,
+					internal.XprintBlock(file, index, total,
 						func() { internal.XxprintError("Bad file.") },
 					)
 					continue
@@ -47,7 +47,7 @@ func InfoCommand() *cli.Command {
 
 				metadata, err := metadata.ReadMetadata(file)
 				if err != nil {
-					internal.Xprint(file, index, total,
+					internal.XprintBlock(file, index, total,
 						func() { internal.XxprintError("Bad metadata.") },
 					)
 					continue
@@ -61,12 +61,12 @@ func InfoCommand() *cli.Command {
 				}
 
 				if pkg, ok := packfile.Packages[hash]; ok {
-					internal.Xprint(file, index, total,
+					internal.XprintBlock(file, index, total,
 						func() { internal.XxprintMetadata(hash, metadata, true, locations) },
 						func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 					)
 				} else {
-					internal.Xprint(file, index, total,
+					internal.XprintBlock(file, index, total,
 						func() { internal.XxprintMetadata(hash, metadata, false, locations) },
 					)
 				}

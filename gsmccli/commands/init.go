@@ -2,7 +2,6 @@ package commands
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -41,15 +40,13 @@ func InitCommand() *cli.Command {
 			if err == nil {
 				if cmd.Bool("new") {
 					if !cmd.Bool("yes") && !internal.AskfYes("Packfile '%s' already exists, start over?", packfilepath) {
-						fmt.Println("Initialization canceled.")
-						return nil
+						internal.Exitf("Initialization canceled.\n")
 					} else {
 						packfile = gsmclib.NewPackfile()
 					}
 				} else {
 					if !cmd.Bool("yes") && !internal.AskfYes("Packfile '%s' already exists, reinitialize?", packfilepath) {
-						fmt.Println("Initialization canceled.")
-						return nil
+						internal.Exitf("Initialization canceled.\n")
 					} else {
 						packfile = packfile.WithoutUnknown()
 					}
@@ -62,19 +59,16 @@ func InitCommand() *cli.Command {
 				if data, err := gsmclib.MarshalPackfile(packfile); err != nil {
 					return err
 				} else {
-					fmt.Println(string(data))
-					return nil
+					return internal.Exitf("%s\n", string(data))
 				}
 			}
 
 			if !cmd.Bool("yes") && !internal.AskfYes("Write to packfile '%s'?", packfilepath) {
-				fmt.Println("Initialization canceled.")
-				return nil
+				return internal.Exitf("Initialization canceled.\n")
 			} else if err = gsmclib.WritePackfile(packfilepath, packfile); err != nil {
 				return err
 			} else {
-				fmt.Printf("Initialized packfile '%s'!\n", packfilepath)
-				return nil
+				return internal.Exitf("Initialized packfile '%s'!\n", packfilepath)
 			}
 		},
 	}

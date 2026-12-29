@@ -1,8 +1,6 @@
 package gsmclib
 
 import (
-	"slices"
-
 	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
@@ -33,7 +31,7 @@ func (monoenvironment MonoEnvironment) IsCompatibleWithLoaders(loaders []Loader)
 		return false
 	}
 
-	return slices.Contains(loaders, monoenvironment.Loader) || slices.Contains(loaders, NoLoader)
+	return utility.ContainsSlice(loaders, monoenvironment.Loader, NoLoader)
 }
 
 func (monoenvironment MonoEnvironment) IsCompatibleWithMCVersions(mcversions []MCVersion) bool {
@@ -41,7 +39,7 @@ func (monoenvironment MonoEnvironment) IsCompatibleWithMCVersions(mcversions []M
 		return false
 	}
 
-	return slices.Contains(mcversions, monoenvironment.MCVersion)
+	return utility.ContainsSlice(mcversions, monoenvironment.MCVersion)
 }
 
 func (monoenvironment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader) bool {
@@ -49,11 +47,11 @@ func (monoenvironment MonoEnvironment) IsCompatibleWithShaders(shaders []Shader)
 		return false
 	}
 
-	return slices.Contains(shaders, monoenvironment.Shader) || slices.Contains(shaders, NoShader)
+	return utility.ContainsSlice(shaders, monoenvironment.Shader, NoShader)
 }
 
 func (monoenvironment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) Loader {
-	if slices.Contains(loaders, monoenvironment.Loader) {
+	if utility.ContainsSlice(loaders, monoenvironment.Loader) {
 		return monoenvironment.Loader
 	}
 
@@ -61,7 +59,7 @@ func (monoenvironment MonoEnvironment) WhichCompatibleLoader(loaders []Loader) L
 }
 
 func (monoenvironment MonoEnvironment) WhichCompatibleMCVersion(mcversions []MCVersion) MCVersion {
-	if slices.Contains(mcversions, monoenvironment.MCVersion) {
+	if utility.ContainsSlice(mcversions, monoenvironment.MCVersion) {
 		return monoenvironment.MCVersion
 	}
 
@@ -69,7 +67,7 @@ func (monoenvironment MonoEnvironment) WhichCompatibleMCVersion(mcversions []MCV
 }
 
 func (monoenvironment MonoEnvironment) WhichCompatibleShader(shaders []Shader) Shader {
-	if slices.Contains(shaders, monoenvironment.Shader) {
+	if utility.ContainsSlice(shaders, monoenvironment.Shader) {
 		return monoenvironment.Shader
 	}
 
