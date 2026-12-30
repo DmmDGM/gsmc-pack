@@ -31,12 +31,6 @@ func XprintUnindexed(title string, xxprints ...func()) {
 	}
 }
 
-func XprintStat(mcdir, packfilepath string, packfile gsmclib.Packfile, instance gsmclib.Instance, entries Entries) {
-	XprintUnindexed("Packfile", func() { XxprintPackfile(packfilepath, packfile) })
-
-	XprintUnindexed("Instance", func() {})
-}
-
 func XxprintEntry(entry Entry) {
 	if entry.Metadata != nil {
 		name := entry.Metadata.Name
