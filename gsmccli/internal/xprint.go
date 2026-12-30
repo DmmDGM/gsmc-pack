@@ -64,6 +64,23 @@ func XxprintError(err string) {
 	Hprintf("Error:", 1, 7, "%s\n", err)
 }
 
+func XxprintInstance(mcdir string, instance gsmclib.Instance) {
+	datapacks := len(instance[gsmclib.DatapackType])
+	mods := len(instance[gsmclib.ModType])
+	plugins := len(instance[gsmclib.PluginType])
+	resourcepacks := len(instance[gsmclib.ResourcepackType])
+	shaderpacks := len(instance[gsmclib.ShaderpackType])
+
+	Hprintf("Directory:", 1, 11, "%s\n", mcdir)
+
+	Hprintf("Files:", 1, 11, "%d File(s)\n", datapacks+mods+plugins+resourcepacks+shaderpacks)
+	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceDatapacksDirpath, datapacks)
+	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceModsDirpath, mods)
+	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstancePluginsDirpath, plugins)
+	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceResourcepacksDirpath, resourcepacks)
+	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceShaderpacksDirpath, shaderpacks)
+}
+
 func XxprintMetadata(hash string, tracked bool, metadata metadata.Metadata, file string, locations []string) {
 	name := metadata.Name
 	if name == "" {
@@ -117,9 +134,12 @@ func XxprintPackage(hash string, pkg gsmclib.Package, environment gsmclib.MonoEn
 }
 
 func XxprintPackfile(packfilepath string, packfile gsmclib.Packfile) {
-	name, id := xstrings.Or(packfile.Name, filepath.Base(packfilepath)), xstrings.Or(packfile.ID, "n/a")
+	name := packfile.Name
+	if name == "" {
+		name = filepath.Base(packfilepath)
+	}
 
-	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", name, id)
+	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", name, xstrings.Or(packfile.ID, "n/a"))
 
 	HprintSlice("Authors:", 1, 13, packfile.Authors, 10)
 
@@ -131,7 +151,7 @@ func XxprintPackfile(packfilepath string, packfile gsmclib.Packfile) {
 
 	Hprintf("Location:", 1, 13, "%s\n", packfilepath)
 
-	Hprintf("Packages:", 1, 13, "%d\n", len(packfile.Packages))
+	Hprintf("Packages:", 1, 13, "%d Package(s)\n", len(packfile.Packages))
 
 	Hprintf("Version:", 1, 13, "%s\n", packfile.Version)
 }

@@ -14,7 +14,7 @@ func StatCommand() *cli.Command {
 		Usage: "Gives overview for all tracked and untracked packages in the Minecraft directory",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			mcdir := cmd.String("mcdir")
-			// instance := gsmclib.ReadInstance(mcdir)
+			instance := gsmclib.ReadInstance(mcdir)
 
 			packfilename := cmd.String("packfile")
 			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
@@ -29,7 +29,7 @@ func StatCommand() *cli.Command {
 
 			internal.XprintUnindexed("Packfile", func() { internal.XxprintPackfile(packfilepath, packfile) })
 
-			internal.XprintUnindexed("Instance", func() {})
+			internal.XprintUnindexed("Instance", func() { internal.XxprintInstance(mcdir, instance) })
 
 			return nil
 		},
