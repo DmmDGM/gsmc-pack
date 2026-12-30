@@ -1,9 +1,8 @@
 package gsmclib
 
 import (
+	"slices"
 	"strings"
-
-	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type Shader string
@@ -14,6 +13,7 @@ const (
 )
 
 const (
+	AnyShader     Shader = "ANYSHADER"
 	NoShader      Shader = "NOSHADER"
 	UnknownShader Shader = "UNKNOWNSHADER"
 )
@@ -25,6 +25,8 @@ func CoerceShader[T ~string](str T) Shader {
 	case string(OptifineShader):
 		return OptifineShader
 
+	case string(AnyShader), "*":
+		return AnyShader
 	case string(NoShader):
 		return NoShader
 	default:
@@ -33,5 +35,25 @@ func CoerceShader[T ~string](str T) Shader {
 }
 
 func (shader Shader) Or(fallback Shader) Shader {
-	return utility.Ternary(shader != UnknownShader, shader, fallback)
+	if shader != UnknownShader {
+		return shader
+	}
+
+	return fallback
+}
+
+func (shader Shader) Which(shaders []Shader) Shader {
+	if shader == UnknownShader {
+		return UnknownShader
+	}
+
+	if shader == AnyShader || slices.Contains(shaders, AnyShader) {
+		return AnyShader
+	}
+
+	if slices.Contains(shaders, shader) {
+		return shader
+	}
+
+	return UnknownShader
 }

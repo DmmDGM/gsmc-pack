@@ -5,7 +5,6 @@ import (
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
-	"github.com/dmmdgm/gsmc-pack/utility"
 	"github.com/urfave/cli/v3"
 )
 
@@ -50,7 +49,7 @@ func ListCommand() *cli.Command {
 			instance := gsmclib.ReadInstance(mcdir)
 
 			packfilename := cmd.String("packfile")
-			packfilepath := utility.JoinFilepaths(mcdir, packfilename)
+			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			if err != nil {
 				return err
@@ -60,25 +59,32 @@ func ListCommand() *cli.Command {
 			tracked, untracked := cmd.Bool("tracked"), cmd.Bool("untracked")
 			installed, notinstalled := cmd.Bool("installed"), cmd.Bool("not-installed")
 
-			entries := internal.ListEntries(packfile, instance)
-			entries = utility.FilterFuncMap(entries, func(_ string, entry internal.Entry) bool {
-				switch true {
-				case
-					found && !entry.Found,
-					tracked && !untracked && !entry.Tracked,
-					!tracked && untracked && entry.Tracked,
-					installed && !notinstalled && !entry.Installed,
-					!installed && notinstalled && entry.Installed:
-					return false
-				default:
-					return true
-				}
-			})
+			entries := internal.ReadEntries(packfile, instance)
+
+			if found {
+				entries = entries.Found()
+			}
+
+			if tracked && !untracked {
+				entries = entries.Tracked()
+			}
+
+			if !tracked && tracked {
+				entries = entries.Untracked()
+			}
+
+			if installed && !notinstalled {
+				entries = entries.Installed()
+			}
+
+			if !installed && notinstalled {
+				entries = entries.NotInstalled()
+			}
 
 			index, total := 0, len(entries)
 
 			for hash, entry := range entries {
-				internal.XprintBlock(hash, index, total,
+				internal.Xprint(hash, index, total,
 					func() { internal.XxprintEntry(entry) },
 				)
 

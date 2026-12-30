@@ -1,9 +1,8 @@
 package gsmclib
 
 import (
+	"slices"
 	"strings"
-
-	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type API string
@@ -15,6 +14,7 @@ const (
 
 const (
 	AnyAPI     API = "ANYAPI"
+	NoAPI      API = "NOAPI"
 	UnknownAPI API = "UNKNOWNAPI"
 )
 
@@ -27,11 +27,33 @@ func CoerceAPI[T ~string](str T) API {
 
 	case string(AnyAPI), "*":
 		return AnyAPI
+	case string(NoAPI):
+		return NoAPI
 	default:
 		return UnknownAPI
 	}
 }
 
 func (api API) Or(fallback API) API {
-	return utility.Ternary(api != UnknownAPI, api, fallback)
+	if api != UnknownAPI {
+		return api
+	}
+
+	return fallback
+}
+
+func (api API) Which(apis []API) API {
+	if api == UnknownAPI {
+		return UnknownAPI
+	}
+
+	if api == AnyAPI || slices.Contains(apis, AnyAPI) {
+		return AnyAPI
+	}
+
+	if slices.Contains(apis, api) {
+		return api
+	}
+
+	return UnknownAPI
 }

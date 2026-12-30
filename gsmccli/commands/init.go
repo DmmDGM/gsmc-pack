@@ -5,7 +5,6 @@ import (
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
-	"github.com/dmmdgm/gsmc-pack/utility"
 	"github.com/urfave/cli/v3"
 )
 
@@ -35,7 +34,7 @@ func InitCommand() *cli.Command {
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
-			packfilepath := utility.JoinFilepaths(mcdir, packfilename)
+			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			if err == nil {
 				if cmd.Bool("new") {

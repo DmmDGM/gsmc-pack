@@ -3,8 +3,7 @@ package gsmclib
 import (
 	"encoding/json"
 	"os"
-
-	"github.com/dmmdgm/gsmc-pack/utility"
+	"path/filepath"
 )
 
 type Packfile struct {
@@ -17,12 +16,18 @@ type Packfile struct {
 	Version     string             `json:"version"`
 }
 
-const (
-	DefaultPackfileFilename string = "gsmc-pack.json"
-)
+const DefaultPackfileFilename string = "gsmc-pack.json"
+
+func JoinPackfilepath(mcdir, pathfilepath string) string {
+	if filepath.IsAbs(pathfilepath) {
+		return pathfilepath
+	}
+
+	return filepath.Join(mcdir, pathfilepath)
+}
 
 func MarshalPackfile(packfile Packfile) ([]byte, error) {
-	return json.MarshalIndent(packfile, "", utility.Indent(1))
+	return json.MarshalIndent(packfile, "", "    ")
 }
 
 func NewPackfile() Packfile {
@@ -30,7 +35,7 @@ func NewPackfile() Packfile {
 		Authors:     []string{},
 		Description: "",
 		Environment: NewMonoEnvironment(),
-		ID:          "n/a",
+		ID:          "",
 		Name:        "",
 		Packages:    map[string]Package{},
 		Version:     "",
@@ -42,7 +47,7 @@ func NewUnknownPackfile() Packfile {
 		Authors:     []string{},
 		Description: "",
 		Environment: NewUnknownMonoEnvironment(),
-		ID:          "unknown",
+		ID:          "",
 		Name:        "",
 		Packages:    map[string]Package{},
 		Version:     "",
@@ -73,11 +78,19 @@ func WritePackfile(packfilepath string, packfile Packfile) error {
 }
 
 func (packfile Packfile) WithoutUnknown() Packfile {
-	packfile.Environment = packfile.Environment.WithoutUnknown()
+	packfile = packfile.WithoutUnknownEnvironment()
+	packfile = packfile.WithoutUnknownPackages()
+	return packfile
+}
 
+func (packfile Packfile) WithoutUnknownEnvironment() Packfile {
+	packfile.Environment = packfile.Environment.WithoutUnknown()
+	return packfile
+}
+
+func (packfile Packfile) WithoutUnknownPackages() Packfile {
 	for hash, pkg := range packfile.Packages {
 		packfile.Packages[hash] = pkg.WithoutUnknown()
 	}
-
 	return packfile
 }

@@ -26,9 +26,11 @@ func NewUnknownUpstream() Upstream {
 }
 
 func (upstream Upstream) WithoutUnknown() Upstream {
-	if CoerceAPI(upstream.API) == UnknownAPI {
-		upstream.API = AnyAPI
-	}
+	upstream = upstream.WithoutUnknownAPI()
+	return upstream
+}
 
+func (upstream Upstream) WithoutUnknownAPI() Upstream {
+	upstream.API = CoerceAPI(upstream.API).Or(AnyAPI)
 	return upstream
 }

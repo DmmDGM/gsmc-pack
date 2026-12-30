@@ -1,9 +1,8 @@
 package gsmclib
 
 import (
+	"slices"
 	"strings"
-
-	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type Type string
@@ -18,6 +17,7 @@ const (
 
 const (
 	AnyType     Type = "ANYTYPE"
+	NoType      Type = "NOTYPE"
 	UnknownType Type = "UNKNOWNTYPE"
 )
 
@@ -36,11 +36,33 @@ func CoerceType[T ~string](str T) Type {
 
 	case string(AnyType), "*":
 		return AnyType
+	case string(NoType):
+		return NoType
 	default:
 		return UnknownType
 	}
 }
 
 func (pkgtype Type) Or(fallback Type) Type {
-	return utility.Ternary(pkgtype != UnknownType, pkgtype, fallback)
+	if pkgtype != UnknownType {
+		return pkgtype
+	}
+
+	return fallback
+}
+
+func (pkgtype Type) Which(pkgtypes []Type) Type {
+	if pkgtype == UnknownType {
+		return UnknownType
+	}
+
+	if pkgtype == AnyType || slices.Contains(pkgtypes, AnyType) {
+		return AnyType
+	}
+
+	if slices.Contains(pkgtypes, pkgtype) {
+		return pkgtype
+	}
+
+	return UnknownType
 }

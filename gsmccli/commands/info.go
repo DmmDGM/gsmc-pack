@@ -6,8 +6,7 @@ import (
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
-	"github.com/dmmdgm/gsmc-pack/metadata"
-	"github.com/dmmdgm/gsmc-pack/utility"
+	"github.com/dmmdgm/gsmc-pack/metadata/reader"
 	"github.com/urfave/cli/v3"
 )
 
@@ -27,7 +26,7 @@ func InfoCommand() *cli.Command {
 			instance := gsmclib.ReadInstance(mcdir)
 
 			packfilename := cmd.String("packfile")
-			packfilepath := utility.JoinFilepaths(mcdir, packfilename)
+			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			if err != nil {
 				return err
@@ -37,17 +36,17 @@ func InfoCommand() *cli.Command {
 			total := len(files)
 
 			for index, file := range files {
-				hash, err := utility.HashFileSHA1(file)
+				hash, err := gsmclib.HashPackage(file)
 				if err != nil {
-					internal.XprintBlock(file, index, total,
+					internal.Xprint(file, index, total,
 						func() { internal.XxprintError("Bad file.") },
 					)
 					continue
 				}
 
-				metadata, err := metadata.ReadMetadata(file)
+				metadata, err := reader.MetadataReader.Read(file)
 				if err != nil {
-					internal.XprintBlock(file, index, total,
+					internal.Xprint(file, index, total,
 						func() { internal.XxprintError("Bad metadata.") },
 					)
 					continue
@@ -55,19 +54,19 @@ func InfoCommand() *cli.Command {
 
 				var locations []string
 				for _, directory := range instance {
-					if files, ok := directory[hash]; ok {
-						locations = slices.Concat(locations, files)
+					if paths, ok := directory[hash]; ok {
+						locations = slices.Concat(locations, paths)
 					}
 				}
 
 				if pkg, ok := packfile.Packages[hash]; ok {
-					internal.XprintBlock(file, index, total,
-						func() { internal.XxprintMetadata(hash, metadata, true, locations) },
+					internal.Xprint(file, index, total,
+						func() { internal.XxprintMetadata(hash, true, metadata, file, locations) },
 						func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 					)
 				} else {
-					internal.XprintBlock(file, index, total,
-						func() { internal.XxprintMetadata(hash, metadata, false, locations) },
+					internal.Xprint(file, index, total,
+						func() { internal.XxprintMetadata(hash, false, metadata, file, locations) },
 					)
 				}
 			}

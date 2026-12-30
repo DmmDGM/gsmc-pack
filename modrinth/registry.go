@@ -2,25 +2,24 @@ package modrinth
 
 import (
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
-	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type ModrinthRegistry struct{}
 
-func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries int) (string, gsmclib.Package, error) {
-	hash, err := utility.HashFileSHA1(srcpath)
+func (registry ModrinthRegistry) File(srcpath string, retries int) (string, gsmclib.Package, error) {
+	hash, err := gsmclib.HashPackage(srcpath)
 	if err != nil {
 		return "", gsmclib.NewUnknownPackage(), err
 	}
 
-	version, err := registry.FetchVersionFromSHA1(hash, retries)
+	version, err := VersionFile(hash, retries)
 	if err != nil {
 		return "", gsmclib.NewUnknownPackage(), err
 	}
 
 	for _, file := range version.Files {
 		if file.Hashes.SHA1 == hash {
-			hash, pkg := MapVersionObjectToPackage(version, file)
+			hash, pkg := Package(version, file)
 			return hash, pkg, nil
 		}
 	}
@@ -28,38 +27,8 @@ func (registry ModrinthRegistry) FetchPackageFromFile(srcpath string, retries in
 	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
 }
 
-func (registry ModrinthRegistry) FetchPackageFromIDTag(id string, tag string, retries int) (string, gsmclib.Package, error) {
-	version, err := registry.FetchVersionFromVersionID(tag, retries)
-	if err != nil {
-		return "", gsmclib.NewUnknownPackage(), err
-	}
-
-	for _, file := range version.Files {
-		if file.Primary {
-			hash, pkg := MapVersionObjectToPackage(version, file)
-			return hash, pkg, nil
-		}
-	}
-
-	if len(version.Files) > 0 {
-		hash, pkg := MapVersionObjectToPackage(version, version.Files[0])
-		return hash, pkg, nil
-	}
-
-	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
-}
-
-func (registry ModrinthRegistry) FetchPackageFromSlugTag(slug string, tag string, retries int) (string, gsmclib.Package, error) {
-	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
-	if err != nil {
-		return "", gsmclib.NewUnknownPackage(), err
-	}
-
-	return registry.FetchPackageFromIDTag(projectID.ID, tag, retries)
-}
-
-func (registry ModrinthRegistry) FetchPackagesFromIDEnvironment(id string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
-	versions, err := registry.FetchVersionsFromProjectIDEnvironment(id, environment, retries)
+func (registry ModrinthRegistry) IDEnvironment(id string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
+	versions, err := ProjectVersions(id, environment, retries)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -71,14 +40,14 @@ VersionLoop:
 	for _, version := range versions {
 		for _, file := range version.Files {
 			if file.Primary {
-				hash, pkg := MapVersionObjectToPackage(version, file)
+				hash, pkg := Package(version, file)
 				hashes, pkgs[hash] = append(hashes, hash), pkg
 				continue VersionLoop
 			}
 		}
 
 		if len(version.Files) > 0 {
-			hash, pkg := MapVersionObjectToPackage(version, version.Files[0])
+			hash, pkg := Package(version, version.Files[0])
 			hashes, pkgs[hash] = append(hashes, hash), pkg
 			continue VersionLoop
 		}
@@ -87,11 +56,41 @@ VersionLoop:
 	return hashes, pkgs, nil
 }
 
-func (registry ModrinthRegistry) FetchPackagesFromSlugEnvironment(slug string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
-	projectID, err := registry.FetchProjectIDFromSlug(slug, retries)
+func (registry ModrinthRegistry) IDTag(id string, tag string, retries int) (string, gsmclib.Package, error) {
+	version, err := Version(tag, retries)
+	if err != nil {
+		return "", gsmclib.NewUnknownPackage(), err
+	}
+
+	for _, file := range version.Files {
+		if file.Primary {
+			hash, pkg := Package(version, file)
+			return hash, pkg, nil
+		}
+	}
+
+	if len(version.Files) > 0 {
+		hash, pkg := Package(version, version.Files[0])
+		return hash, pkg, nil
+	}
+
+	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
+}
+
+func (registry ModrinthRegistry) SlugEnvironment(slug string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
+	projectID, err := ProjectID(slug, retries)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	return registry.FetchPackagesFromIDEnvironment(projectID.ID, environment, retries)
+	return registry.IDEnvironment(projectID.ID, environment, retries)
+}
+
+func (registry ModrinthRegistry) SlugTag(slug string, tag string, retries int) (string, gsmclib.Package, error) {
+	projectID, err := ProjectID(slug, retries)
+	if err != nil {
+		return "", gsmclib.NewUnknownPackage(), err
+	}
+
+	return registry.IDTag(projectID.ID, tag, retries)
 }

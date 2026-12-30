@@ -1,9 +1,8 @@
 package gsmclib
 
 import (
+	"slices"
 	"strings"
-
-	"github.com/dmmdgm/gsmc-pack/utility"
 )
 
 type Loader string
@@ -28,6 +27,7 @@ const (
 )
 
 const (
+	AnyLoader     Loader = "ANYLOADER"
 	NoLoader      Loader = "NOLOADER"
 	UnknownLoader Loader = "UNKNOWNLOADER"
 )
@@ -57,6 +57,8 @@ func CoerceLoader[T ~string](str T) Loader {
 	case string(SpigotLoader):
 		return SpigotLoader
 
+	case string(AnyLoader), "*":
+		return AnyLoader
 	case string(NoLoader):
 		return NoLoader
 	default:
@@ -101,5 +103,25 @@ func (loader Loader) IsPluginLoader() bool {
 }
 
 func (loader Loader) Or(fallback Loader) Loader {
-	return utility.Ternary(loader != UnknownLoader, loader, fallback)
+	if loader != UnknownLoader {
+		return loader
+	}
+
+	return fallback
+}
+
+func (loader Loader) Which(loaders []Loader) Loader {
+	if loader == UnknownLoader {
+		return UnknownLoader
+	}
+
+	if loader == AnyLoader || slices.Contains(loaders, AnyLoader) {
+		return AnyLoader
+	}
+
+	if slices.Contains(loaders, loader) {
+		return loader
+	}
+
+	return UnknownLoader
 }

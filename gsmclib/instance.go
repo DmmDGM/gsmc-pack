@@ -1,13 +1,14 @@
 package gsmclib
 
 import (
-	"github.com/dmmdgm/gsmc-pack/utility"
+	"os"
+	"path/filepath"
 )
 
 type Instance map[Type]map[string][]string
 
 const (
-	InstanceDatapackDirpath      string = "datapacks/"
+	InstanceDatapacksDirpath     string = "datapacks/"
 	InstanceModsDirpath          string = "mods/"
 	InstancePluginsDirpath       string = "plugins/"
 	InstanceResourcepacksDirpath string = "resourcepacks/"
@@ -15,17 +16,35 @@ const (
 )
 
 func ReadInstance(mcdir string) Instance {
-	datapacks := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceDatapackDirpath))
-	mods := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceModsDirpath))
-	plugins := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstancePluginsDirpath))
-	resourcepacks := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceResourcepacksDirpath))
-	shaderpacks := utility.ReadDirSHA1(utility.JoinFilepaths(mcdir, InstanceShaderpacksDirpath))
-
 	return Instance{
-		DatapackType:     datapacks,
-		ModType:          mods,
-		PluginType:       plugins,
-		ResourcepackType: resourcepacks,
-		ShaderpackType:   shaderpacks,
+		DatapackType:     ReadInstanceDirpath(mcdir, InstanceDatapacksDirpath),
+		ModType:          ReadInstanceDirpath(mcdir, InstanceModsDirpath),
+		PluginType:       ReadInstanceDirpath(mcdir, InstancePluginsDirpath),
+		ResourcepackType: ReadInstanceDirpath(mcdir, InstanceResourcepacksDirpath),
+		ShaderpackType:   ReadInstanceDirpath(mcdir, InstanceShaderpacksDirpath),
 	}
+}
+
+func ReadInstanceDirpath(mcdir string, dirpath string) map[string][]string {
+	entries, err := os.ReadDir(filepath.Join(mcdir, dirpath))
+	if err != nil {
+		return nil
+	}
+
+	directory := map[string][]string{}
+	for _, entry := range entries {
+		entrypath := filepath.Join(mcdir, dirpath, entry.Name())
+		hash, err := HashPackage(entrypath)
+		if err != nil {
+			continue
+		}
+
+		if entrypaths, ok := directory[hash]; ok {
+			directory[hash] = append(entrypaths, entrypath)
+		} else {
+			directory[hash] = []string{entrypath}
+		}
+	}
+
+	return directory
 }
