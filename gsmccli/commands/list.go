@@ -69,7 +69,7 @@ func ListCommand() *cli.Command {
 				entries = entries.Tracked()
 			}
 
-			if !tracked && tracked {
+			if !tracked && untracked {
 				entries = entries.Untracked()
 			}
 
@@ -84,7 +84,7 @@ func ListCommand() *cli.Command {
 			index, total := 0, len(entries)
 
 			for hash, entry := range entries {
-				internal.Xprint(hash, index, total,
+				internal.XprintIndexed(hash, index, total,
 					func() { internal.XxprintEntry(entry) },
 				)
 

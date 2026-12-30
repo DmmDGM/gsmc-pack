@@ -38,7 +38,7 @@ func InfoCommand() *cli.Command {
 			for index, file := range files {
 				hash, err := gsmclib.HashPackage(file)
 				if err != nil {
-					internal.Xprint(file, index, total,
+					internal.XprintIndexed(file, index, total,
 						func() { internal.XxprintError("Bad file.") },
 					)
 					continue
@@ -46,7 +46,7 @@ func InfoCommand() *cli.Command {
 
 				metadata, err := reader.MetadataReader.Read(file)
 				if err != nil {
-					internal.Xprint(file, index, total,
+					internal.XprintIndexed(file, index, total,
 						func() { internal.XxprintError("Bad metadata.") },
 					)
 					continue
@@ -60,12 +60,12 @@ func InfoCommand() *cli.Command {
 				}
 
 				if pkg, ok := packfile.Packages[hash]; ok {
-					internal.Xprint(file, index, total,
+					internal.XprintIndexed(file, index, total,
 						func() { internal.XxprintMetadata(hash, true, metadata, file, locations) },
 						func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
 					)
 				} else {
-					internal.Xprint(file, index, total,
+					internal.XprintIndexed(file, index, total,
 						func() { internal.XxprintMetadata(hash, false, metadata, file, locations) },
 					)
 				}
