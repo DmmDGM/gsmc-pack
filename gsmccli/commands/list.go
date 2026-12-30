@@ -12,38 +12,6 @@ func ListCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "list",
 		Usage: "Lists all tracked and untracked packages in the Minecraft directory",
-		Flags: []cli.Flag{
-			&cli.BoolFlag{
-				Name:    "found",
-				Aliases: []string{"f"},
-				Value:   false,
-				Usage:   "found only",
-			},
-			&cli.BoolFlag{
-				Name:    "tracked",
-				Aliases: []string{"t"},
-				Value:   false,
-				Usage:   "tracked only",
-			},
-			&cli.BoolFlag{
-				Name:    "untracked",
-				Aliases: []string{"u"},
-				Value:   false,
-				Usage:   "untracked only",
-			},
-			&cli.BoolFlag{
-				Name:    "installed",
-				Aliases: []string{"i"},
-				Value:   false,
-				Usage:   "installed only",
-			},
-			&cli.BoolFlag{
-				Name:    "not-installed",
-				Aliases: []string{"x"},
-				Value:   false,
-				Usage:   "not installed only",
-			},
-		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			mcdir := cmd.String("mcdir")
 			instance := gsmclib.ReadInstance(mcdir)
@@ -54,10 +22,6 @@ func ListCommand() *cli.Command {
 			if err != nil {
 				return err
 			}
-
-			found := cmd.Bool("found")
-			tracked, untracked := cmd.Bool("tracked"), cmd.Bool("untracked")
-			installed, notinstalled := cmd.Bool("installed"), cmd.Bool("not-installed")
 
 			entries := internal.ReadEntries(packfile, instance)
 
@@ -85,7 +49,7 @@ func ListCommand() *cli.Command {
 
 			for hash, entry := range entries {
 				internal.XprintIndexed(hash, index, total,
-					func() { internal.XxprintEntry(entry) },
+					func() { internal.XxprintLongList(entry) },
 				)
 
 				index++

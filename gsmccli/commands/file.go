@@ -13,13 +13,6 @@ func FileCommand() *cli.Command {
 		Name:  "file",
 		Usage: "Finds a package in online registries from an existing package file",
 		Flags: []cli.Flag{
-			&cli.StringFlag{
-				Name:        "api",
-				Aliases:     []string{"A"},
-				Value:       string(gsmclib.UnknownAPI),
-				Usage:       "api override",
-				HideDefault: true,
-			},
 			&cli.IntFlag{
 				Name:    "retries",
 				Aliases: []string{"r"},
@@ -46,12 +39,10 @@ func FileCommand() *cli.Command {
 			total := len(files)
 
 			retries := cmd.Int("retries")
-			overrideAPI := gsmclib.CoerceAPI(cmd.String("api"))
-			registries := internal.AllRegistries.Pick(overrideAPI.Or(gsmclib.AnyAPI))
 
 		FileLoop:
 			for index, file := range files {
-				for _, registry := range registries {
+				for _, registry := range internal.AllRegistries {
 					if hash, pkg, err := registry.File(file, retries); err == nil {
 						internal.XprintIndexed(file, index, total,
 							func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },

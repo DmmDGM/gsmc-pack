@@ -13,34 +13,6 @@ func SearchCommand() *cli.Command {
 		Name:  "search",
 		Usage: "Finds a package in online registries from a search query",
 		Flags: []cli.Flag{
-			&cli.StringFlag{
-				Name:        "api",
-				Aliases:     []string{"A"},
-				Value:       string(gsmclib.UnknownAPI),
-				Usage:       "api override",
-				HideDefault: true,
-			},
-			&cli.StringFlag{
-				Name:        "loader",
-				Aliases:     []string{"L"},
-				Value:       string(gsmclib.UnknownLoader),
-				Usage:       "loader override",
-				HideDefault: true,
-			},
-			&cli.StringFlag{
-				Name:        "mcversion",
-				Aliases:     []string{"V"},
-				Value:       string(gsmclib.UnknownMCVersion),
-				Usage:       "mcversion override",
-				HideDefault: true,
-			},
-			&cli.StringFlag{
-				Name:        "shader",
-				Aliases:     []string{"S"},
-				Value:       string(gsmclib.UnknownShader),
-				Usage:       "shader override",
-				HideDefault: true,
-			},
 			&cli.IntFlag{
 				Name:    "retries",
 				Aliases: []string{"r"},
@@ -67,15 +39,11 @@ func SearchCommand() *cli.Command {
 			total := len(queries)
 
 			retries := cmd.Int("retries")
-			overrideAPI := gsmclib.CoerceAPI(cmd.String("api"))
-			overrideLoader := gsmclib.CoerceLoader(cmd.String("loader"))
-			overrideMCVersion := gsmclib.CoerceMCVersion(cmd.String("mcversion"))
-			overrideShader := gsmclib.CoerceShader(cmd.String("shader"))
 
 		QueryLoop:
 			for index, query := range queries {
 				api, id, tag, environment := internal.Query(query)
-				registries := internal.AllRegistries.Pick(api.Or(overrideAPI).Or(gsmclib.AnyAPI))
+				registries := internal.AllRegistries.Pick(api.Or(gsmclib.AnyAPI))
 
 				switch true {
 				case tag != nil:
@@ -96,9 +64,9 @@ func SearchCommand() *cli.Command {
 					}
 				case environment != nil:
 					searchEnvironment := gsmclib.MonoEnvironment{
-						Loader:    environment.Loader.Or(overrideLoader).Or(packfile.Environment.Loader),
-						MCVersion: environment.MCVersion.Or(overrideMCVersion).Or(packfile.Environment.MCVersion),
-						Shader:    environment.Shader.Or(overrideShader).Or(packfile.Environment.Shader),
+						Loader:    environment.Loader.Or(packfile.Environment.Loader),
+						MCVersion: environment.MCVersion.Or(packfile.Environment.MCVersion),
+						Shader:    environment.Shader.Or(packfile.Environment.Shader),
 					}
 
 					for _, registry := range registries {

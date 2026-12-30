@@ -1,6 +1,6 @@
 package xstrings
 
-func Or(strs ...string) string {
+func Or[T ~string](strs ...T) T {
 	for _, str := range strs {
 		if str != "" {
 			return str

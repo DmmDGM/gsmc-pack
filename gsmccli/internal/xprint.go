@@ -31,18 +31,20 @@ func XprintUnindexed(title string, xxprints ...func()) {
 	}
 }
 
-func XxprintEntry(entry Entry) {
+func XxprintLongList(entry Entry) {
 	if entry.Metadata != nil {
 		name := entry.Metadata.Name
 		if name == "" {
 			if len(entry.Locations) > 0 {
 				name = filepath.Base(entry.Locations[0])
 			} else {
-				name = "N/A"
+				name = "(no name)"
 			}
 		}
 
-		Hprintf("Name (ID):", 1, 15, "%s (%s)\n", name, xstrings.Or(entry.Metadata.ID, "n/a"))
+		id := xstrings.Or(entry.Metadata.ID, "n/a")
+
+		Hprintf("Name (ID):", 1, 15, "%s (%s)\n", name, id)
 	}
 
 	Hprintf("File Found:", 1, 15, "%s\n", xstrings.Ternary(len(entry.Locations) > 0, "YES", "NO"))
@@ -54,7 +56,9 @@ func XxprintEntry(entry Entry) {
 	Hprintf("Tracked:", 1, 15, "%s\n", xstrings.Ternary(entry.Package != nil, "YES", "NO"))
 
 	if entry.Package != nil {
-		Hprintf("Upstream:", 2, 11, "%s\n", entry.Package.Upstream.URL)
+		url := xstrings.Or(entry.Package.Upstream.URL, "(no url)")
+
+		Hprintf("Upstream:", 2, 11, "%s\n", url)
 
 		Hprintf("Installed:", 2, 11, "%s\n", xstrings.Ternary(entry.Installed, "YES", "NO"))
 	}
@@ -70,15 +74,16 @@ func XxprintInstance(mcdir string, instance gsmclib.Instance) {
 	plugins := len(instance[gsmclib.PluginType])
 	resourcepacks := len(instance[gsmclib.ResourcepackType])
 	shaderpacks := len(instance[gsmclib.ShaderpackType])
+	total := datapacks + mods + plugins + resourcepacks + shaderpacks
 
 	Hprintf("Directory:", 1, 11, "%s\n", mcdir)
 
-	Hprintf("Files:", 1, 11, "%d File(s)\n", datapacks+mods+plugins+resourcepacks+shaderpacks)
-	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceDatapacksDirpath, datapacks)
-	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceModsDirpath, mods)
-	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstancePluginsDirpath, plugins)
-	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceResourcepacksDirpath, resourcepacks)
-	Hprintf("      ", 1, 11, ":: %*s - %d File(s)\n", 14, gsmclib.InstanceShaderpacksDirpath, shaderpacks)
+	Hprintf("Files:", 1, 11, "%d File(s)\n", total)
+	Hprintf("      ", 1, 11, "  %*s has %d File(s)\n", 14, gsmclib.InstanceDatapacksDirpath, datapacks)
+	Hprintf("      ", 1, 11, "  %*s has %d File(s)\n", 14, gsmclib.InstanceModsDirpath, mods)
+	Hprintf("      ", 1, 11, "  %*s has %d File(s)\n", 14, gsmclib.InstancePluginsDirpath, plugins)
+	Hprintf("      ", 1, 11, "  %*s has %d File(s)\n", 14, gsmclib.InstanceResourcepacksDirpath, resourcepacks)
+	Hprintf("      ", 1, 11, "  %*s has %d File(s)\n", 14, gsmclib.InstanceShaderpacksDirpath, shaderpacks)
 }
 
 func XxprintMetadata(hash string, tracked bool, metadata metadata.Metadata, file string, locations []string) {
@@ -87,25 +92,62 @@ func XxprintMetadata(hash string, tracked bool, metadata metadata.Metadata, file
 		name = filepath.Base(file)
 	}
 
-	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", name, xstrings.Or(metadata.ID, "n/a"))
+	id := xstrings.Or(metadata.ID, "n/a")
 
-	HprintSlice("Authors:", 1, 13, metadata.Authors, 10)
+	authors := xslices.Ensure(metadata.Authors, "(no author)")
 
-	Hprintf("Description:", 1, 13, "%s\n", metadata.Description)
+	description := xstrings.Or(metadata.Description, "(no description)")
 
-	Hprintf("Hash:", 1, 13, "%s (SHA1)\n", hash)
+	xhash := xstrings.Or(hash, "(no hash)")
 
-	HprintSlice("Locations:", 1, 13, locations, 1)
+	xlocations := xslices.Ensure(locations, "(unexpected locations)")
+
+	version := xstrings.Or(metadata.Version, "(no version)")
+
+	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", name, id)
+
+	HprintSlice("Authors:", 1, 13, authors, 10)
+
+	Hprintf("Description:", 1, 13, "%s\n", description)
+
+	Hprintf("Hash:", 1, 13, "%s (SHA1)\n", xhash)
+
+	HprintSlice("Locations:", 1, 13, xlocations, 1)
 
 	Hprintf("Tracked:", 1, 13, "%s\n", xstrings.Ternary(tracked, "YES", "NO"))
 
-	Hprintf("Version:", 1, 13, "%s\n", metadata.Version)
+	Hprintf("Version:", 1, 13, "%s\n", version)
+}
+
+func XxprintOverview(packfile gsmclib.Packfile, instance gsmclib.Instance, entries Entries) {
+	tracked := entries.Tracked()
+	installed := tracked.Installed()
+
+	Hprintf("Entries:", 1, 11, "%d Package(s) \n", len(entries))
+
+	Hprintf("Tracked:", 1, 11, "%d Package(s)\n", len(tracked))
+	Hprintf("        ", 1, 11, "  dp\n")
+	Hprintf("        ", 1, 11, "  md\n")
+	Hprintf("        ", 1, 11, "  pl\n")
+	Hprintf("        ", 1, 11, "  rs\n")
+	Hprintf("        ", 1, 11, "  sd\n")
+
+	Hprintf("Installed:", 1, 11, "%d Package(s)\n", len(installed))
+	Hprintf("          ", 1, 11, "  dp\n")
+	Hprintf("          ", 1, 11, "  md\n")
+	Hprintf("          ", 1, 11, "  pl\n")
+	Hprintf("          ", 1, 11, "  rs\n")
+	Hprintf("          ", 1, 11, "  sd\n")
 }
 
 func XxprintPackage(hash string, pkg gsmclib.Package, environment gsmclib.MonoEnvironment) {
 	whichloader := environment.Loader.Which(pkg.Environment.Loaders)
 	whichmcversion := environment.MCVersion.Which(pkg.Environment.MCVersions)
 	whichshader := environment.Shader.Which(pkg.Environment.Shaders)
+
+	envloader := environment.Loader.Or(gsmclib.UnknownLoader)
+	envmcversion := environment.MCVersion.Or(gsmclib.UnknownMCVersion)
+	envshader := environment.Shader.Or(gsmclib.UnknownShader)
 
 	pkgloader := whichloader.Or(xslices.Ensure(pkg.Environment.Loaders, gsmclib.NoLoader)[0])
 	pkgmcversion := whichmcversion.Or(xslices.Ensure(pkg.Environment.MCVersions, gsmclib.LatestMCVersion)[0])
@@ -114,23 +156,34 @@ func XxprintPackage(hash string, pkg gsmclib.Package, environment gsmclib.MonoEn
 	loaderOK := whichloader != gsmclib.UnknownLoader
 	mcversionOK := whichmcversion != gsmclib.UnknownMCVersion
 	shaderOK := whichshader != gsmclib.UnknownShader
+	envOK := loaderOK && mcversionOK && shaderOK
 
-	Hprintf("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(loaderOK && mcversionOK && shaderOK, "COMPATIBLE", "INCOMPATIBLE"))
+	pkgloaders := xslices.Ensure(pkg.Environment.Loaders, gsmclib.UnknownLoader)
+	pkgmcversions := xslices.Ensure(pkg.Environment.MCVersions, gsmclib.UnknownMCVersion)
+	pkgshaders := xslices.Ensure(pkg.Environment.Shaders, gsmclib.UnknownShader)
+	pkgtypes := xslices.Ensure(pkg.Types, gsmclib.UnknownType)
 
-	Hprintf("Environment:", 1, 15, "running %s got %s (loader) [%s]\n", environment.Loader, pkgloader, xstrings.Ternary(loaderOK, "OK", "ERR"))
-	Hprintf("            ", 1, 15, "running %s got %s (shader) [%s]\n", environment.Shader, pkgshader, xstrings.Ternary(shaderOK, "OK", "ERR"))
-	Hprintf("            ", 1, 15, "running %s got %s (mcversion) [%s]\n", environment.MCVersion, pkgmcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))
+	upstreamAPI := xstrings.Or(pkg.Upstream.API, gsmclib.UnknownAPI)
+	upstreamID := xstrings.Or(pkg.Upstream.ID, "?")
+	upstreamTag := xstrings.Or(pkg.Upstream.Tag, "?")
+	upstreamURL := xstrings.Or(pkg.Upstream.URL, "(no url)")
+
+	Hprintf("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(envOK, "COMPATIBLE", "INCOMPATIBLE"))
+
+	Hprintf("Environment:", 1, 15, "running %s got %s (loader) [%s]\n", envloader, pkgloader, xstrings.Ternary(loaderOK, "OK", "ERR"))
+	Hprintf("            ", 1, 15, "running %s got %s (shader) [%s]\n", envshader, pkgshader, xstrings.Ternary(shaderOK, "OK", "ERR"))
+	Hprintf("            ", 1, 15, "running %s got %s (mcversion) [%s]\n", envmcversion, pkgmcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))
 
 	Hprintf("Hash:", 1, 15, "%s (SHA1)\n", hash)
 
-	HprintSlice("Supports:", 1, 15, pkg.Environment.Loaders, 10, whichloader)
-	HprintSlice("         ", 1, 15, pkg.Environment.Shaders, 10, whichshader)
-	HprintSlice("         ", 1, 15, pkg.Environment.MCVersions, 10, whichmcversion)
+	HprintSlice("Supports:", 1, 15, pkgloaders, 10, whichloader)
+	HprintSlice("         ", 1, 15, pkgshaders, 10, whichshader)
+	HprintSlice("         ", 1, 15, pkgmcversions, 10, whichmcversion)
 
-	HprintSlice("Types:", 1, 15, pkg.Types, 10)
+	HprintSlice("Types:", 1, 15, pkgtypes, 10)
 
-	Hprintf("Upstream:", 1, 15, "%s:%s@%s\n", pkg.Upstream.API, pkg.Upstream.ID, pkg.Upstream.Tag)
-	Hprintf("         ", 1, 15, "%s\n", pkg.Upstream.URL)
+	Hprintf("Upstream:", 1, 15, "%s:%s@%s\n", upstreamAPI, upstreamID, upstreamTag)
+	Hprintf("         ", 1, 15, "%s\n", upstreamURL)
 }
 
 func XxprintPackfile(packfilepath string, packfile gsmclib.Packfile) {
@@ -139,19 +192,31 @@ func XxprintPackfile(packfilepath string, packfile gsmclib.Packfile) {
 		name = filepath.Base(packfilepath)
 	}
 
-	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", name, xstrings.Or(packfile.ID, "n/a"))
+	id := xstrings.Or(packfile.ID, "n/a")
 
-	HprintSlice("Authors:", 1, 13, packfile.Authors, 10)
+	authors := xslices.Ensure(packfile.Authors, "(no author)")
 
-	Hprintf("Description:", 1, 13, "%s\n", packfile.Description)
+	description := xstrings.Or(packfile.Description, "(no description)")
 
-	Hprintf("Environment:", 1, 13, "running %s (loader)\n", packfile.Environment.Loader)
-	Hprintf("            ", 1, 13, "running %s (shader)\n", packfile.Environment.Shader)
-	Hprintf("            ", 1, 13, "running %s (mcversion)\n", packfile.Environment.MCVersion)
+	loader := packfile.Environment.Loader.Or(gsmclib.UnknownLoader)
+	mcversion := packfile.Environment.MCVersion.Or(gsmclib.UnknownMCVersion)
+	shader := packfile.Environment.Shader.Or(gsmclib.UnknownShader)
+
+	version := xstrings.Or(packfile.Version, "(no version)")
+
+	Hprintf("Name (ID):", 1, 13, "%s (%s)\n", name, id)
+
+	HprintSlice("Authors:", 1, 13, authors, 10)
+
+	Hprintf("Description:", 1, 13, "%s\n", description)
+
+	Hprintf("Environment:", 1, 13, "running %s (loader)\n", loader)
+	Hprintf("            ", 1, 13, "running %s (shader)\n", shader)
+	Hprintf("            ", 1, 13, "running %s (mcversion)\n", mcversion)
 
 	Hprintf("Location:", 1, 13, "%s\n", packfilepath)
 
 	Hprintf("Packages:", 1, 13, "%d Package(s)\n", len(packfile.Packages))
 
-	Hprintf("Version:", 1, 13, "%s\n", packfile.Version)
+	Hprintf("Version:", 1, 13, "%s\n", version)
 }
