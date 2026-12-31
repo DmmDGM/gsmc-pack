@@ -5,7 +5,7 @@ import (
 	"slices"
 )
 
-func Ensure[T cmp.Ordered](slice []T, fallback ...T) []T {
+func Ensure[Value cmp.Ordered](slice []Value, fallback ...Value) []Value {
 	slices.Sort(slice)
 	if slice = slices.Compact(slice); len(slice) > 0 {
 		return slice
@@ -15,5 +15,5 @@ func Ensure[T cmp.Ordered](slice []T, fallback ...T) []T {
 		return fallback
 	}
 
-	return []T{}
+	return []Value{}
 }

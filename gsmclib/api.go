@@ -19,15 +19,12 @@ const (
 )
 
 func CoerceAPI[T ~string](str T) API {
-	switch strings.ToUpper(string(str)) {
-	case string(CurseForgeAPI):
-		return CurseForgeAPI
-	case string(ModrinthAPI):
-		return ModrinthAPI
-
-	case string(AnyAPI), "*":
+	switch api := API(strings.ToUpper(string(str))); api {
+	case CurseForgeAPI, ModrinthAPI:
+		return api
+	case AnyAPI, "*":
 		return AnyAPI
-	case string(NoAPI):
+	case NoAPI:
 		return NoAPI
 	default:
 		return UnknownAPI
@@ -37,23 +34,20 @@ func CoerceAPI[T ~string](str T) API {
 func (api API) Or(fallback API) API {
 	if api != UnknownAPI {
 		return api
+	} else {
+		return fallback
 	}
-
-	return fallback
 }
 
 func (api API) Which(apis []API) API {
-	if api == UnknownAPI {
+	switch true {
+	case api == UnknownAPI:
+		return UnknownAPI
+	case api == AnyAPI, slices.Contains(apis, AnyAPI):
+		return AnyAPI
+	case slices.Contains(apis, api):
+		return api
+	default:
 		return UnknownAPI
 	}
-
-	if api == AnyAPI || slices.Contains(apis, AnyAPI) {
-		return AnyAPI
-	}
-
-	if slices.Contains(apis, api) {
-		return api
-	}
-
-	return UnknownAPI
 }

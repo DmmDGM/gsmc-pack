@@ -22,21 +22,12 @@ const (
 )
 
 func CoerceType[T ~string](str T) Type {
-	switch strings.ToUpper(string(str)) {
-	case string(DatapackLoader):
-		return DatapackType
-	case string(ModType):
-		return ModType
-	case string(PluginType):
-		return PluginType
-	case string(ResourcepackType):
-		return ResourcepackType
-	case string(ShaderpackType):
-		return ShaderpackType
-
-	case string(AnyType), "*":
+	switch pkgtype := Type(strings.ToUpper(string(str))); pkgtype {
+	case DatapackType, ModType, PluginType, ResourcepackType, ShaderpackType:
+		return pkgtype
+	case AnyType, "*":
 		return AnyType
-	case string(NoType):
+	case NoType:
 		return NoType
 	default:
 		return UnknownType
@@ -46,23 +37,20 @@ func CoerceType[T ~string](str T) Type {
 func (pkgtype Type) Or(fallback Type) Type {
 	if pkgtype != UnknownType {
 		return pkgtype
+	} else {
+		return fallback
 	}
-
-	return fallback
 }
 
 func (pkgtype Type) Which(pkgtypes []Type) Type {
-	if pkgtype == UnknownType {
+	switch true {
+	case pkgtype == UnknownType:
+		return UnknownType
+	case pkgtype == AnyType, slices.Contains(pkgtypes, AnyType):
+		return AnyType
+	case slices.Contains(pkgtypes, pkgtype):
+		return pkgtype
+	default:
 		return UnknownType
 	}
-
-	if pkgtype == AnyType || slices.Contains(pkgtypes, AnyType) {
-		return AnyType
-	}
-
-	if slices.Contains(pkgtypes, pkgtype) {
-		return pkgtype
-	}
-
-	return UnknownType
 }

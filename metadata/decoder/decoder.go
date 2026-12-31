@@ -7,7 +7,7 @@ import (
 
 type Decoder func(io.Reader, any) error
 
-func (decoder Decoder) Decode(srcpath string, subpath string, data any) error {
+func (decoder Decoder) Decode(srcpath, subpath string, data any) error {
 	archive, err := zip.OpenReader(srcpath)
 	if err != nil {
 		return err

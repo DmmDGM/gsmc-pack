@@ -19,7 +19,7 @@ var FabricModMetadataReader MonoReader = func(srcpath string) (metadata.Metadata
 		return fabricModJSON.Metadata()
 	}
 
-	return metadata.NewUnknownMetadata(), &metadata.BadMetadataError{}
+	return metadata.Metadata{}, &metadata.BadMetadataError{}
 }
 
 var ForgeModMetadataReader MonoReader = func(srcpath string) (metadata.Metadata, error) {
@@ -33,7 +33,7 @@ var ForgeModMetadataReader MonoReader = func(srcpath string) (metadata.Metadata,
 		return mcmodInfo.Metadata()
 	}
 
-	return metadata.NewUnknownMetadata(), &metadata.BadMetadataError{}
+	return metadata.Metadata{}, &metadata.BadMetadataError{}
 }
 
 var NeoForgeModMetadataReader MonoReader = func(srcpath string) (metadata.Metadata, error) {

@@ -1,7 +1,7 @@
 package xslices
 
 func Mapper[Key comparable, Value any](slice []Key, mapper map[Key]Value) []Value {
-	var mapped []Value
+	mapped := make([]Value, 0, len(slice))
 	for _, key := range slice {
 		if value, ok := mapper[key]; ok {
 			mapped = append(mapped, value)
@@ -12,7 +12,7 @@ func Mapper[Key comparable, Value any](slice []Key, mapper map[Key]Value) []Valu
 }
 
 func MapperFunc[Key any, Value any](slice []Key, mapper func(Key) (Value, bool)) []Value {
-	var mapped []Value
+	mapped := make([]Value, 0, len(slice))
 	for _, key := range slice {
 		if value, ok := mapper(key); ok {
 			mapped = append(mapped, value)

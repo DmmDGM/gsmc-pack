@@ -11,7 +11,7 @@ type PackMCMeta struct {
 // https://minecraft.wiki/w/Pack.mcmeta
 func (data PackMCMeta) Metadata() (metadata.Metadata, error) {
 	return metadata.Metadata{
-		Authors:     []string{},
+		Authors:     nil,
 		Description: data.Pack.Description,
 		ID:          "",
 		Name:        "",

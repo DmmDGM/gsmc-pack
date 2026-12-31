@@ -7,23 +7,3 @@ type Metadata struct {
 	Name        string   `json:"name"`
 	Version     string   `json:"version"`
 }
-
-func NewMetadata() Metadata {
-	return Metadata{
-		Authors:     []string{},
-		Description: "",
-		ID:          "",
-		Name:        "",
-		Version:     "",
-	}
-}
-
-func NewUnknownMetadata() Metadata {
-	return Metadata{
-		Authors:     []string{},
-		Description: "",
-		ID:          "",
-		Name:        "",
-		Version:     "",
-	}
-}

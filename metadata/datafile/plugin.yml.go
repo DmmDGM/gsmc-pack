@@ -2,7 +2,6 @@ package datafile
 
 import (
 	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
-	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 )
 
 type PluginYAML struct {
@@ -22,7 +21,7 @@ func (data PluginYAML) Metadata() (metadata.Metadata, error) {
 	}
 
 	return metadata.Metadata{
-		Authors:     xslices.Ensure(authors),
+		Authors:     authors,
 		Description: data.Description,
 		ID:          data.Main,
 		Name:        data.Name,

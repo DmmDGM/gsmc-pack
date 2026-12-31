@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
-	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 )
 
 type QuiltModJSON struct {
@@ -23,7 +22,7 @@ type QuiltModJSON struct {
 // https://github.com/QuiltMC/rfcs
 func (data QuiltModJSON) Metadata() (metadata.Metadata, error) {
 	return metadata.Metadata{
-		Authors:     xslices.Ensure(slices.Collect(maps.Keys(data.QuiltLoader.Metadata.Contributors))),
+		Authors:     slices.Collect(maps.Keys(data.QuiltLoader.Metadata.Contributors)),
 		Description: data.QuiltLoader.Metadata.Description,
 		ID:          data.QuiltLoader.ID,
 		Name:        data.QuiltLoader.Metadata.Name,

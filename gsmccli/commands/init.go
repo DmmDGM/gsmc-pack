@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -20,49 +21,43 @@ func InitCommand() *cli.Command {
 				Usage:   "dry run",
 			},
 			&cli.BoolFlag{
-				Name:    "new",
-				Aliases: []string{"n"},
+				Name:    "force",
+				Aliases: []string{"f"},
 				Value:   false,
-				Usage:   "fresh start",
+				Usage:   "force init",
 			},
 			&cli.BoolFlag{
 				Name:    "yes",
 				Aliases: []string{"y"},
 				Value:   false,
-				Usage:   "skip prompts",
+				Usage:   "bypass prompts",
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			dry, force, yes := cmd.Bool("dry"), cmd.Bool("new"), cmd.Bool("yes")
+
 			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
 			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			if err == nil {
-				if cmd.Bool("new") {
-					if !cmd.Bool("yes") && !internal.AskfYes("Packfile '%s' already exists, start over?", packfilepath) {
-						internal.Exitf("Initialization canceled.\n")
-					} else {
-						packfile = gsmclib.NewPackfile()
+				if force {
+					if !yes && !internal.AskfYes("Packfile '%s' already exists, start over?", packfilepath) {
+						return internal.Exitf("Initialization canceled.\n")
 					}
 				} else {
-					if !cmd.Bool("yes") && !internal.AskfYes("Packfile '%s' already exists, reinitialize?", packfilepath) {
-						internal.Exitf("Initialization canceled.\n")
-					} else {
-						packfile = packfile.WithoutUnknown()
+					if !yes && !internal.AskfYes("Packfile '%s' already exists, reinitialize?", packfilepath) {
+						return internal.Exitf("Initialization canceled.\n")
 					}
 				}
-			} else {
-				packfile = gsmclib.NewPackfile()
 			}
 
-			if cmd.Bool("dry") {
-				if data, err := gsmclib.MarshalPackfile(packfile); err != nil {
+			if packfile = packfile.Initialize(); dry {
+				if data, err := json.MarshalIndent(packfile, "", "    "); err != nil {
 					return err
 				} else {
 					return internal.Exitf("%s\n", string(data))
 				}
-			}
-
-			if !cmd.Bool("yes") && !internal.AskfYes("Write to packfile '%s'?", packfilepath) {
+			} else if !yes && !internal.AskfYes("Write to packfile '%s'?", packfilepath) {
 				return internal.Exitf("Initialization canceled.\n")
 			} else if err = gsmclib.WritePackfile(packfilepath, packfile); err != nil {
 				return err

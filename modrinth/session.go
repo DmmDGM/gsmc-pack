@@ -2,27 +2,32 @@ package modrinth
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"strconv"
 	"time"
+
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
 )
 
 type Session struct {
 	NewRequest func() (*http.Request, error)
 }
 
-func NewGetRequest(url string) (*http.Request, error) {
-	request, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		return nil, err
-	}
+var Client = &http.Client{Timeout: 10 * time.Second}
 
-	return WithUserAgent(request), nil
-}
+var UserAgent = fmt.Sprintf("dmmdgm/gsmc-pack/%s (dmmdgm@dmmdgm.dev)", gsmclib.BuildVersion)
 
 func NewGetSession(url string) Session {
 	return Session{
 		NewRequest: func() (*http.Request, error) {
-			return NewGetRequest(url)
+			request, err := http.NewRequest("GET", url, nil)
+			if err != nil {
+				return nil, err
+			}
+
+			request.Header = http.Header{"User-Agent": {UserAgent}}
+			return request, nil
 		},
 	}
 }
@@ -68,12 +73,12 @@ func (session Session) DoWithRetries(retries int) (*http.Response, error) {
 		}
 
 		if response.StatusCode == http.StatusTooManyRequests {
-			duration, err := RatelimitDuration(response)
+			duration, err := strconv.ParseInt(response.Header.Get("X-Ratelimit-Reset"), 10, 0)
 			if err != nil {
 				return nil, err
 			}
 
-			time.Sleep(duration)
+			time.Sleep(time.Duration(duration) * time.Second)
 			continue
 		}
 

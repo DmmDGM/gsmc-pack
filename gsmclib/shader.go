@@ -19,15 +19,12 @@ const (
 )
 
 func CoerceShader[T ~string](str T) Shader {
-	switch strings.ToUpper(string(str)) {
-	case string(IrisShader):
-		return IrisShader
-	case string(OptifineShader):
-		return OptifineShader
-
-	case string(AnyShader), "*":
+	switch shader := Shader(strings.ToUpper(string(str))); shader {
+	case IrisShader, OptifineShader:
+		return shader
+	case AnyShader, "*":
 		return AnyShader
-	case string(NoShader):
+	case NoShader:
 		return NoShader
 	default:
 		return UnknownShader
@@ -37,23 +34,20 @@ func CoerceShader[T ~string](str T) Shader {
 func (shader Shader) Or(fallback Shader) Shader {
 	if shader != UnknownShader {
 		return shader
+	} else {
+		return fallback
 	}
-
-	return fallback
 }
 
 func (shader Shader) Which(shaders []Shader) Shader {
-	if shader == UnknownShader {
+	switch true {
+	case shader == UnknownShader:
+		return UnknownShader
+	case shader == AnyShader, slices.Contains(shaders, AnyShader):
+		return AnyShader
+	case slices.Contains(shaders, shader):
+		return shader
+	default:
 		return UnknownShader
 	}
-
-	if shader == AnyShader || slices.Contains(shaders, AnyShader) {
-		return AnyShader
-	}
-
-	if slices.Contains(shaders, shader) {
-		return shader
-	}
-
-	return UnknownShader
 }

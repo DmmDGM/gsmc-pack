@@ -33,33 +33,15 @@ const (
 )
 
 func CoerceLoader[T ~string](str T) Loader {
-	switch strings.ToUpper(string(str)) {
-	case string(DatapackLoader):
-		return DatapackLoader
-
-	case string(FabricLoader):
-		return FabricLoader
-	case string(ForgeLoader):
-		return ForgeLoader
-	case string(NeoForgeLoader):
-		return NeoForgeLoader
-	case string(QuiltLoader):
-		return QuiltLoader
-
-	case string(BukkitLoader):
-		return BukkitLoader
-	case string(FoliaLoader):
-		return FoliaLoader
-	case string(PaperLoader):
-		return PaperLoader
-	case string(PurpurLoader):
-		return PurpurLoader
-	case string(SpigotLoader):
-		return SpigotLoader
-
-	case string(AnyLoader), "*":
+	switch loader := Loader(strings.ToUpper(string(str))); loader {
+	case
+		DatapackLoader,
+		FabricLoader, ForgeLoader, NeoForgeLoader, QuiltLoader,
+		BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader:
+		return loader
+	case AnyLoader, "*":
 		return AnyLoader
-	case string(NoLoader):
+	case NoLoader:
 		return NoLoader
 	default:
 		return UnknownLoader
@@ -77,11 +59,7 @@ func (loader Loader) IsDatapackLoader() bool {
 
 func (loader Loader) IsModLoader() bool {
 	switch loader {
-	case
-		FabricLoader,
-		ForgeLoader,
-		NeoForgeLoader,
-		QuiltLoader:
+	case FabricLoader, ForgeLoader, NeoForgeLoader, QuiltLoader:
 		return true
 	default:
 		return false
@@ -90,12 +68,7 @@ func (loader Loader) IsModLoader() bool {
 
 func (loader Loader) IsPluginLoader() bool {
 	switch loader {
-	case
-		BukkitLoader,
-		FoliaLoader,
-		PaperLoader,
-		PurpurLoader,
-		SpigotLoader:
+	case BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader:
 		return true
 	default:
 		return false
@@ -105,23 +78,20 @@ func (loader Loader) IsPluginLoader() bool {
 func (loader Loader) Or(fallback Loader) Loader {
 	if loader != UnknownLoader {
 		return loader
+	} else {
+		return fallback
 	}
-
-	return fallback
 }
 
 func (loader Loader) Which(loaders []Loader) Loader {
-	if loader == UnknownLoader {
+	switch true {
+	case loader == UnknownLoader:
+		return UnknownLoader
+	case loader == AnyLoader, slices.Contains(loaders, AnyLoader):
+		return AnyLoader
+	case slices.Contains(loaders, loader):
+		return loader
+	default:
 		return UnknownLoader
 	}
-
-	if loader == AnyLoader || slices.Contains(loaders, AnyLoader) {
-		return AnyLoader
-	}
-
-	if slices.Contains(loaders, loader) {
-		return loader
-	}
-
-	return UnknownLoader
 }

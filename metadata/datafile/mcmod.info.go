@@ -2,7 +2,6 @@ package datafile
 
 import (
 	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
-	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 )
 
 type MCModInfo []struct {
@@ -16,15 +15,15 @@ type MCModInfo []struct {
 // https://docs.minecraftforge.net/en/1.13.x/gettingstarted/structuring/
 func (data MCModInfo) Metadata() (metadata.Metadata, error) {
 	if len(data) == 0 {
-		return metadata.NewUnknownMetadata(), &metadata.BadMetadataError{}
+		return metadata.Metadata{}, &metadata.BadMetadataError{}
 	}
-	mod := data[0]
+	subdata := data[0]
 
 	return metadata.Metadata{
-		Authors:     xslices.Ensure(mod.AuthorList),
-		Description: mod.Description,
-		ID:          mod.ModID,
-		Name:        mod.Name,
-		Version:     mod.Version,
+		Authors:     subdata.AuthorList,
+		Description: subdata.Description,
+		ID:          subdata.ModID,
+		Name:        subdata.Name,
+		Version:     subdata.Version,
 	}, nil
 }

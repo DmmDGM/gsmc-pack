@@ -9,12 +9,12 @@ type ModrinthRegistry struct{}
 func (registry ModrinthRegistry) File(srcpath string, retries int) (string, gsmclib.Package, error) {
 	hash, err := gsmclib.HashPackage(srcpath)
 	if err != nil {
-		return "", gsmclib.NewUnknownPackage(), err
+		return "", gsmclib.Package{}, err
 	}
 
 	version, err := VersionFile(hash, retries)
 	if err != nil {
-		return "", gsmclib.NewUnknownPackage(), err
+		return "", gsmclib.Package{}, err
 	}
 
 	for _, file := range version.Files {
@@ -24,7 +24,7 @@ func (registry ModrinthRegistry) File(srcpath string, retries int) (string, gsmc
 		}
 	}
 
-	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
+	return "", gsmclib.Package{}, &BadPackageError{}
 }
 
 func (registry ModrinthRegistry) IDEnvironment(id string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
@@ -33,8 +33,8 @@ func (registry ModrinthRegistry) IDEnvironment(id string, environment gsmclib.Mo
 		return nil, nil, err
 	}
 
-	var hashes []string
-	pkgs := map[string]gsmclib.Package{}
+	hashes := make([]string, 0, len(versions))
+	pkgs := make(map[string]gsmclib.Package, len(versions))
 
 VersionLoop:
 	for _, version := range versions {
@@ -59,7 +59,7 @@ VersionLoop:
 func (registry ModrinthRegistry) IDTag(id string, tag string, retries int) (string, gsmclib.Package, error) {
 	version, err := Version(tag, retries)
 	if err != nil {
-		return "", gsmclib.NewUnknownPackage(), err
+		return "", gsmclib.Package{}, err
 	}
 
 	for _, file := range version.Files {
@@ -74,7 +74,7 @@ func (registry ModrinthRegistry) IDTag(id string, tag string, retries int) (stri
 		return hash, pkg, nil
 	}
 
-	return "", gsmclib.NewUnknownPackage(), &BadPackageError{}
+	return "", gsmclib.Package{}, &BadPackageError{}
 }
 
 func (registry ModrinthRegistry) SlugEnvironment(slug string, environment gsmclib.MonoEnvironment, retries int) ([]string, map[string]gsmclib.Package, error) {
@@ -89,7 +89,7 @@ func (registry ModrinthRegistry) SlugEnvironment(slug string, environment gsmcli
 func (registry ModrinthRegistry) SlugTag(slug string, tag string, retries int) (string, gsmclib.Package, error) {
 	projectID, err := ProjectID(slug, retries)
 	if err != nil {
-		return "", gsmclib.NewUnknownPackage(), err
+		return "", gsmclib.Package{}, err
 	}
 
 	return registry.IDTag(projectID.ID, tag, retries)

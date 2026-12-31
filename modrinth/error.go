@@ -4,13 +4,9 @@ import "fmt"
 
 type BadPackageError struct{}
 
-type BadResponseError struct {
-	Status string
-}
+type BadResponseError struct{ Status string }
 
-type RatelimitError struct {
-	Retries int
-}
+type RatelimitError struct{ Retries int }
 
 func (err *BadPackageError) Error() string {
 	return "bad package from registry"

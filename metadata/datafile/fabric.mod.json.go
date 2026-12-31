@@ -2,7 +2,6 @@ package datafile
 
 import (
 	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
-	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 )
 
@@ -16,7 +15,7 @@ type FabricModJSON struct {
 
 // https://wiki.fabricmc.net/documentation:fabric_mod_json
 func (data FabricModJSON) Metadata() (metadata.Metadata, error) {
-	var authors []string
+	authors := make([]string, 0, len(data.Authors))
 	for _, author := range data.Authors {
 		switch value := author.(type) {
 		case string:
@@ -27,7 +26,7 @@ func (data FabricModJSON) Metadata() (metadata.Metadata, error) {
 	}
 
 	return metadata.Metadata{
-		Authors:     xslices.Ensure(authors),
+		Authors:     authors,
 		Description: data.Description,
 		ID:          xstrings.Or(data.ID, data.Name),
 		Name:        data.Name,

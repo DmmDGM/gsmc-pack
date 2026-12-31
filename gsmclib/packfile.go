@@ -26,50 +26,18 @@ func JoinPackfilepath(mcdir, pathfilename string) string {
 	return filepath.Join(mcdir, pathfilename)
 }
 
-func MarshalPackfile(packfile Packfile) ([]byte, error) {
-	return json.MarshalIndent(packfile, "", "    ")
-}
-
-func NewPackfile() Packfile {
-	return Packfile{
-		Authors:     []string{},
-		Description: "",
-		Environment: NewMonoEnvironment(),
-		ID:          "",
-		Name:        "",
-		Packages:    map[string]Package{},
-		Version:     "",
-	}
-}
-
-func NewUnknownPackfile() Packfile {
-	return Packfile{
-		Authors:     []string{},
-		Description: "",
-		Environment: NewUnknownMonoEnvironment(),
-		ID:          "",
-		Name:        "",
-		Packages:    map[string]Package{},
-		Version:     "",
-	}
-}
-
 func ReadPackfile(packfilepath string) (Packfile, error) {
 	data, err := os.ReadFile(packfilepath)
 	if err != nil {
-		return NewUnknownPackfile(), err
+		return Packfile{}, err
 	}
 
-	return UnmarshalPackfile(data)
-}
-
-func UnmarshalPackfile(data []byte) (Packfile, error) {
-	packfile := NewUnknownPackfile()
+	var packfile Packfile
 	return packfile, json.Unmarshal(data, &packfile)
 }
 
 func WritePackfile(packfilepath string, packfile Packfile) error {
-	data, err := MarshalPackfile(packfile)
+	data, err := json.MarshalIndent(packfile, "", "    ")
 	if err != nil {
 		return err
 	}
@@ -77,20 +45,10 @@ func WritePackfile(packfilepath string, packfile Packfile) error {
 	return os.WriteFile(packfilepath, data, 0644)
 }
 
-func (packfile Packfile) WithoutUnknown() Packfile {
-	packfile = packfile.WithoutUnknownEnvironment()
-	packfile = packfile.WithoutUnknownPackages()
-	return packfile
-}
-
-func (packfile Packfile) WithoutUnknownEnvironment() Packfile {
-	packfile.Environment = packfile.Environment.WithoutUnknown()
-	return packfile
-}
-
-func (packfile Packfile) WithoutUnknownPackages() Packfile {
+func (packfile Packfile) Initialize() Packfile {
+	packfile.Environment = packfile.Environment.Initialize()
 	for hash, pkg := range packfile.Packages {
-		packfile.Packages[hash] = pkg.WithoutUnknown()
+		packfile.Packages[hash] = pkg.Initialize()
 	}
 	return packfile
 }

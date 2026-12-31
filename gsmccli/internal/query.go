@@ -33,10 +33,10 @@ func Query(query string) (gsmclib.API, string, *string, *gsmclib.MonoEnvironment
 
 func QueryEnvironment(queryEnvironment string) gsmclib.MonoEnvironment {
 	if queryEnvironment == "" {
-		return gsmclib.NewUnknownMonoEnvironment()
+		return gsmclib.MonoEnvironment{}
 	}
 
-	environment := gsmclib.NewUnknownMonoEnvironment()
+	var environment gsmclib.MonoEnvironment
 	for override := range strings.SplitSeq(queryEnvironment, "+") {
 		if loader := gsmclib.CoerceLoader(override); loader != gsmclib.UnknownLoader {
 			environment.Loader = loader

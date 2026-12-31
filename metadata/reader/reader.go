@@ -29,5 +29,5 @@ func (polyreader PolyReader) Read(srcpath string) (metadata.Metadata, error) {
 		}
 	}
 
-	return metadata.NewUnknownMetadata(), &metadata.BadMetadataError{}
+	return metadata.Metadata{}, &metadata.BadMetadataError{}
 }

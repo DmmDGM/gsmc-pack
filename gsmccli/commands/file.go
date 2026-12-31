@@ -28,14 +28,14 @@ func FileCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			retries := cmd.Int("retries")
+
 			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
 			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
 			packfile, err := gsmclib.ReadPackfile(packfilepath)
 			if err != nil {
 				return err
 			}
-
-			retries := cmd.Int("retries")
 
 			files := cmd.StringArgs("files")
 			total := len(files)

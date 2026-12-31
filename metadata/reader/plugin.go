@@ -20,7 +20,7 @@ var BukkitPluginMetadataReader MonoReader = func(srcpath string) (metadata.Metad
 		return pluginYAML.Metadata()
 	}
 
-	return metadata.NewUnknownMetadata(), &metadata.BadMetadataError{}
+	return metadata.Metadata{}, &metadata.BadMetadataError{}
 }
 
 var FoliaPluginMetadataReader MonoReader = PaperPluginMetadataReader

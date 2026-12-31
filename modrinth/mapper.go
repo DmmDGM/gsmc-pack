@@ -5,7 +5,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility/xmaps"
 )
 
-var LoaderMapper map[string]gsmclib.Loader = map[string]gsmclib.Loader{
+var LoaderMapper = map[string]gsmclib.Loader{
 	"datapack": gsmclib.DatapackLoader,
 
 	"fabric":   gsmclib.FabricLoader,
@@ -20,18 +20,18 @@ var LoaderMapper map[string]gsmclib.Loader = map[string]gsmclib.Loader{
 	"spigot": gsmclib.SpigotLoader,
 }
 
-var LoaderUnmapper map[gsmclib.Loader]string = xmaps.Reverse(LoaderMapper)
+var LoaderUnmapper = xmaps.Reverse(LoaderMapper)
 
-var MCVersionMapper func(string) (gsmclib.MCVersion, bool) = func(mversion string) (gsmclib.MCVersion, bool) {
+var MCVersionMapper = func(mversion string) (gsmclib.MCVersion, bool) {
 	mcversion := gsmclib.CoerceMCVersion(mversion)
 	return mcversion, mcversion != gsmclib.UnknownMCVersion
 }
 
-var MCVersionUnmapper func(gsmclib.MCVersion) (string, bool) = func(mcversion gsmclib.MCVersion) (string, bool) {
+var MCVersionUnmapper = func(mcversion gsmclib.MCVersion) (string, bool) {
 	return string(mcversion), mcversion != gsmclib.UnknownMCVersion
 }
 
-var PkgtypeMapper func(string) (gsmclib.Type, bool) = func(mloader string) (gsmclib.Type, bool) {
+var PkgtypeMapper = func(mloader string) (gsmclib.Type, bool) {
 	if loader, ok := LoaderMapper[mloader]; ok {
 		switch true {
 		case loader.IsDatapackLoader():
@@ -54,9 +54,9 @@ var PkgtypeMapper func(string) (gsmclib.Type, bool) = func(mloader string) (gsmc
 	return gsmclib.UnknownType, false
 }
 
-var ShaderMapper map[string]gsmclib.Shader = map[string]gsmclib.Shader{
+var ShaderMapper = map[string]gsmclib.Shader{
 	"iris":     gsmclib.IrisShader,
 	"optifine": gsmclib.OptifineShader,
 }
 
-var ShaderUnmapper map[gsmclib.Shader]string = xmaps.Reverse(ShaderMapper)
+var ShaderUnmapper = xmaps.Reverse(ShaderMapper)

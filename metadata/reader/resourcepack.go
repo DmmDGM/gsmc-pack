@@ -12,5 +12,5 @@ var ResourcepackMetadataReader MonoReader = func(srcpath string) (metadata.Metad
 		return packmcMeta.Metadata()
 	}
 
-	return metadata.NewUnknownMetadata(), &metadata.BadMetadataError{}
+	return metadata.Metadata{}, &metadata.BadMetadataError{}
 }

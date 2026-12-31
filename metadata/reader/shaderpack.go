@@ -8,9 +8,9 @@ var ShaderpackMetadataReader PolyReader = []Reader{
 }
 
 var IrisShaderpackReader MonoReader = func(srcpath string) (metadata.Metadata, error) {
-	return metadata.NewMetadata(), nil
+	return metadata.Metadata{}, nil
 }
 
 var OptifineShaderpackReader MonoReader = func(srcpath string) (metadata.Metadata, error) {
-	return metadata.NewMetadata(), nil
+	return metadata.Metadata{}, nil
 }

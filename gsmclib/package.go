@@ -27,41 +27,10 @@ func HashPackage(srcpath string) (string, error) {
 	return hex.EncodeToString(hash.Sum(nil)), err
 }
 
-func NewPackage() Package {
-	return Package{
-		Environment: NewPolyEnvironment(),
-		Types:       []Type{AnyType},
-		Upstream:    NewUpstream(),
-	}
-}
-
-func NewUnknownPackage() Package {
-	return Package{
-		Environment: NewUnknownPolyEnvironment(),
-		Types:       []Type{UnknownType},
-		Upstream:    NewUnknownUpstream(),
-	}
-}
-
-func (pkg Package) WithoutUnknown() Package {
-	pkg = pkg.WithoutUnknownEnvironment()
-	pkg = pkg.WithoutUnknownTypes()
-	pkg = pkg.WithoutUnknownUpstream()
-	return pkg
-}
-
-func (pkg Package) WithoutUnknownEnvironment() Package {
-	pkg.Environment = pkg.Environment.WithoutUnknown()
-	return pkg
-}
-
-func (pkg Package) WithoutUnknownTypes() Package {
-	selector := func(pkgtype Type) bool { return CoerceType(pkgtype) != UnknownType }
-	pkg.Types = xslices.Ensure(xslices.SelectFunc(pkg.Types, selector), AnyType)
-	return pkg
-}
-
-func (pkg Package) WithoutUnknownUpstream() Package {
-	pkg.Upstream = pkg.Upstream.WithoutUnknown()
+func (pkg Package) Initialize() Package {
+	pkgtypeSelector := func(pkgtype Type) bool { return CoerceType(pkgtype) != UnknownType }
+	pkg.Environment = pkg.Environment.Initialize()
+	pkg.Types = xslices.Ensure(xslices.SelectFunc(pkg.Types, pkgtypeSelector), AnyType)
+	pkg.Upstream = pkg.Upstream.Initialize()
 	return pkg
 }
