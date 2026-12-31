@@ -38,6 +38,14 @@ func InfoCommand() *cli.Command {
 			for index, file := range files {
 				hash, err := gsmclib.HashPackage(file)
 				if err != nil {
+					for _, directory := range instance {
+						if entrypaths, ok := directory[file]; ok && len(entrypaths) > 0 {
+							file, hash, err = entrypaths[0], file, nil
+							break
+						}
+					}
+				}
+				if err != nil {
 					internal.XprintIndexed(file, index, total,
 						func() { internal.XxprintError("Bad file.") },
 					)
@@ -53,20 +61,26 @@ func InfoCommand() *cli.Command {
 				}
 
 				var locations []string
-				for _, directory := range instance {
+				pkg, tracked := packfile.Packages[hash]
+				installed := false
+				for pkgtype, directory := range instance {
 					if paths, ok := directory[hash]; ok {
 						locations = slices.Concat(locations, paths)
+
+						if !installed && tracked {
+							installed = pkgtype.Which(pkg.Types) != gsmclib.UnknownType
+						}
 					}
 				}
 
-				if pkg, ok := packfile.Packages[hash]; ok {
+				if tracked {
 					internal.XprintIndexed(file, index, total,
-						func() { internal.XxprintMetadata(hash, true, metadata, file, locations) },
-						func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+						func() { internal.XxprintMetadata(hash, tracked, installed, metadata, file, locations) },
+						func() { internal.XxprintPackage(hash, pkg, packfile) },
 					)
 				} else {
 					internal.XprintIndexed(file, index, total,
-						func() { internal.XxprintMetadata(hash, false, metadata, file, locations) },
+						func() { internal.XxprintMetadata(hash, tracked, installed, metadata, file, locations) },
 					)
 				}
 			}

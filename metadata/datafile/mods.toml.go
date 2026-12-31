@@ -24,7 +24,7 @@ func (data ModsTOML) Metadata() (metadata.Metadata, error) {
 	mod := data.Mods[0]
 
 	var authors []string
-	if len(mod.Authors) > 0 {
+	if mod.Authors != "" {
 		authors = append(authors, mod.Authors)
 	}
 

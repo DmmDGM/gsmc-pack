@@ -23,33 +23,13 @@ func ListCommand() *cli.Command {
 				return err
 			}
 
-			entries := internal.ReadEntries(packfile, instance)
-
-			if found {
-				entries = entries.Found()
-			}
-
-			if tracked && !untracked {
-				entries = entries.Tracked()
-			}
-
-			if !tracked && untracked {
-				entries = entries.Untracked()
-			}
-
-			if installed && !notinstalled {
-				entries = entries.Installed()
-			}
-
-			if !installed && notinstalled {
-				entries = entries.NotInstalled()
-			}
+			entries := internal.Entries(packfile, instance)
 
 			index, total := 0, len(entries)
 
 			for hash, entry := range entries {
 				internal.XprintIndexed(hash, index, total,
-					func() { internal.XxprintLongList(entry) },
+					func() { internal.XxprintEntry(hash, entry) },
 				)
 
 				index++

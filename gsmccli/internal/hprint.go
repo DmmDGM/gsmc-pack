@@ -3,7 +3,6 @@ package internal
 import (
 	"fmt"
 	"slices"
-	"strings"
 )
 
 func HprintSlice[T ~string](header string, indent, margin int, slice []T, wrap int, specials ...T) {
@@ -33,9 +32,6 @@ func HprintSlice[T ~string](header string, indent, margin int, slice []T, wrap i
 }
 
 func Hprintf(header string, indent, margin int, format string, args ...any) {
-	fmt.Print(strings.Repeat("    ", indent))
-	fmt.Print(header)
-	fmt.Print(strings.Repeat(" ", margin-len(header)))
-
+	fmt.Printf("%*s%-*s", 4*indent, "", margin, header)
 	fmt.Printf(format, args...)
 }

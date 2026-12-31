@@ -17,7 +17,7 @@ type PluginYAML struct {
 // https://bukkit.fandom.com/wiki/Plugin_YAML
 func (data PluginYAML) Metadata() (metadata.Metadata, error) {
 	authors := data.Authors
-	if len(data.Author) > 0 {
+	if data.Author != "" {
 		authors = append(authors, data.Author)
 	}
 

@@ -5,18 +5,16 @@ import (
 	"github.com/dmmdgm/gsmc-pack/modrinth"
 )
 
-type Registries map[gsmclib.API]gsmclib.Registry
-
-var AllRegistries Registries = Registries{
+var Registries map[gsmclib.API]gsmclib.Registry = map[gsmclib.API]gsmclib.Registry{
 	gsmclib.ModrinthAPI: modrinth.ModrinthRegistry{},
 }
 
-func (registires Registries) Pick(api gsmclib.API) Registries {
+func Registry(api gsmclib.API) map[gsmclib.API]gsmclib.Registry {
 	if api == gsmclib.AnyAPI {
-		return registires
+		return Registries
 	}
 
-	if registry, ok := registires[api]; ok {
+	if registry, ok := Registries[api]; ok {
 		return map[gsmclib.API]gsmclib.Registry{api: registry}
 	}
 

@@ -6,7 +6,6 @@ import (
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
 	"github.com/dmmdgm/gsmc-pack/metadata/reader"
-	"github.com/dmmdgm/gsmc-pack/utility/xmaps"
 )
 
 type Entry struct {
@@ -14,11 +13,10 @@ type Entry struct {
 	Locations []string
 	Metadata  *metadata.Metadata
 	Package   *gsmclib.Package
+	Srcpath   string
 }
 
-type Entries map[string]Entry
-
-func ReadEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) Entries {
+func Entries(packfile gsmclib.Packfile, instance gsmclib.Instance) map[string]Entry {
 	entries := map[string]Entry{}
 
 	for hash, pkg := range packfile.Packages {
@@ -27,21 +25,22 @@ func ReadEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) Entries {
 			Locations: []string{},
 			Metadata:  nil,
 			Package:   &pkg,
+			Srcpath:   "",
 		}
 	}
 
 	for pkgtype, directory := range instance {
-		for hash, paths := range directory {
+		for hash, entrypaths := range directory {
 			if entry, ok := entries[hash]; ok {
-				if entry.Package != nil && !entry.Installed {
+				if !entry.Installed && entry.Package != nil {
 					entry.Installed = pkgtype.Which(entry.Package.Types) != gsmclib.UnknownType
 				}
 
-				entry.Locations = slices.Concat(entry.Locations, paths)
+				entry.Locations = slices.Concat(entry.Locations, entrypaths)
 
 				if entry.Metadata == nil {
-					for _, file := range paths {
-						if metadata, err := reader.MetadataReader.Read(file); err == nil {
+					for _, entrypath := range entrypaths {
+						if metadata, err := reader.MetadataReader.Read(entrypath); err == nil {
 							entry.Metadata = &metadata
 							break
 						}
@@ -52,14 +51,16 @@ func ReadEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) Entries {
 			} else {
 				entry = Entry{
 					Installed: false,
-					Locations: paths,
+					Locations: entrypaths,
 					Metadata:  nil,
 					Package:   nil,
+					Srcpath:   "",
 				}
 
-				for _, file := range paths {
-					if metadata, err := reader.MetadataReader.Read(file); err == nil {
+				for _, entrypath := range entrypaths {
+					if metadata, err := reader.MetadataReader.Read(entrypath); err == nil {
 						entry.Metadata = &metadata
+						entry.Srcpath = entrypath
 						break
 					}
 				}
@@ -70,57 +71,4 @@ func ReadEntries(packfile gsmclib.Packfile, instance gsmclib.Instance) Entries {
 	}
 
 	return entries
-}
-
-func (entries Entries) Found() Entries {
-	selector := func(entry Entry) bool { return len(entry.Locations) > 0 }
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) Installed() Entries {
-	selector := func(entry Entry) bool { return entry.Package != nil && entry.Installed }
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) NotInstalled() Entries {
-	selector := func(entry Entry) bool { return entry.Package != nil && !entry.Installed }
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) Tracked() Entries {
-	selector := func(entry Entry) bool { return entry.Package != nil }
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) Untracked() Entries {
-	selector := func(entry Entry) bool { return entry.Package == nil }
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) WithLoader(loader gsmclib.Loader) Entries {
-	selector := func(entry Entry) bool {
-		return entry.Package != nil && loader.Which(entry.Package.Environment.Loaders) != gsmclib.UnknownLoader
-	}
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) WithMCVersion(mcversion gsmclib.MCVersion) Entries {
-	selector := func(entry Entry) bool {
-		return entry.Package != nil && mcversion.Which(entry.Package.Environment.MCVersions) != gsmclib.UnknownMCVersion
-	}
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) WithShader(shader gsmclib.Shader) Entries {
-	selector := func(entry Entry) bool {
-		return entry.Package != nil && shader.Which(entry.Package.Environment.Shaders) != gsmclib.UnknownShader
-	}
-	return xmaps.SelectFunc(entries, selector)
-}
-
-func (entries Entries) WithType(pkgtype gsmclib.Type) Entries {
-	selector := func(entry Entry) bool {
-		return entry.Package != nil && pkgtype.Which(entry.Package.Types) != gsmclib.UnknownType
-	}
-	return xmaps.SelectFunc(entries, selector)
 }

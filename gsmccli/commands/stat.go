@@ -23,13 +23,11 @@ func StatCommand() *cli.Command {
 				return err
 			}
 
-			entries := internal.ReadEntries(packfile, instance)
+			entries := internal.Entries(packfile, instance)
 
-			internal.XprintUnindexed("Packfile", func() { internal.XxprintPackfile(packfilepath, packfile) })
-
-			internal.XprintUnindexed("Instance", func() { internal.XxprintInstance(mcdir, instance) })
-
-			internal.XprintUnindexed("Overview", func() { internal.XxprintOverview(packfile, instance, entries) })
+			internal.XprintUnindexed(packfilepath,
+				func() { internal.XxprintStat(mcdir, packfilepath, packfile, instance, entries) },
+			)
 
 			return nil
 		},

@@ -42,46 +42,43 @@ func SearchCommand() *cli.Command {
 
 		QueryLoop:
 			for index, query := range queries {
-				api, id, tag, environment := internal.Query(query)
-				registries := internal.AllRegistries.Pick(api.Or(gsmclib.AnyAPI))
-
-				switch true {
+				switch api, id, tag, environment := internal.Query(query); true {
 				case tag != nil:
-					for _, registry := range registries {
+					for _, registry := range internal.Registry(api.Or(gsmclib.AnyAPI)) {
 						if hash, pkg, err := registry.IDTag(id, *tag, retries); err == nil {
 							internal.XprintIndexed(query, index, total,
-								func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+								func() { internal.XxprintPackage(hash, pkg, packfile) },
 							)
 							continue QueryLoop
 						}
 
 						if hash, pkg, err := registry.SlugTag(id, *tag, retries); err == nil {
 							internal.XprintIndexed(query, index, total,
-								func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+								func() { internal.XxprintPackage(hash, pkg, packfile) },
 							)
 							continue QueryLoop
 						}
 					}
 				case environment != nil:
-					searchEnvironment := gsmclib.MonoEnvironment{
+					override := gsmclib.MonoEnvironment{
 						Loader:    environment.Loader.Or(packfile.Environment.Loader),
 						MCVersion: environment.MCVersion.Or(packfile.Environment.MCVersion),
 						Shader:    environment.Shader.Or(packfile.Environment.Shader),
 					}
 
-					for _, registry := range registries {
-						hashes, pkgs, err := registry.IDEnvironment(id, searchEnvironment, retries)
+					for _, registry := range internal.Registry(api.Or(gsmclib.AnyAPI)) {
+						hashes, pkgs, err := registry.IDEnvironment(id, override, retries)
 						if err == nil && len(hashes) > 0 {
 							internal.XprintIndexed(query, index, total,
-								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile.Environment) },
+								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile) },
 							)
 							continue QueryLoop
 						}
 
-						hashes, pkgs, err = registry.SlugEnvironment(id, searchEnvironment, retries)
+						hashes, pkgs, err = registry.SlugEnvironment(id, override, retries)
 						if err == nil && len(hashes) > 0 {
 							internal.XprintIndexed(query, index, total,
-								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile.Environment) },
+								func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile) },
 							)
 							continue QueryLoop
 						}

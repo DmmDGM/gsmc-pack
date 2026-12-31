@@ -35,17 +35,17 @@ func FileCommand() *cli.Command {
 				return err
 			}
 
+			retries := cmd.Int("retries")
+
 			files := cmd.StringArgs("files")
 			total := len(files)
 
-			retries := cmd.Int("retries")
-
 		FileLoop:
 			for index, file := range files {
-				for _, registry := range internal.AllRegistries {
+				for _, registry := range internal.Registries {
 					if hash, pkg, err := registry.File(file, retries); err == nil {
 						internal.XprintIndexed(file, index, total,
-							func() { internal.XxprintPackage(hash, pkg, packfile.Environment) },
+							func() { internal.XxprintPackage(hash, pkg, packfile) },
 						)
 						continue FileLoop
 					}
