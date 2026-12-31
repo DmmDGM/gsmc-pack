@@ -18,12 +18,12 @@ type Packfile struct {
 
 const DefaultPackfileFilename string = "gsmc-pack.json"
 
-func JoinPackfilepath(mcdir, pathfilepath string) string {
-	if filepath.IsAbs(pathfilepath) {
-		return pathfilepath
+func JoinPackfilepath(mcdir, pathfilename string) string {
+	if filepath.IsAbs(pathfilename) {
+		return pathfilename
 	}
 
-	return filepath.Join(mcdir, pathfilepath)
+	return filepath.Join(mcdir, pathfilename)
 }
 
 func MarshalPackfile(packfile Packfile) ([]byte, error) {

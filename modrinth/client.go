@@ -7,6 +7,6 @@ import (
 
 const ClientTimeout time.Duration = 10 * time.Second
 
-var Client = &http.Client{
+var Client *http.Client = &http.Client{
 	Timeout: ClientTimeout,
 }

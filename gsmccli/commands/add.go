@@ -2,7 +2,11 @@ package commands
 
 import (
 	"context"
+	"maps"
+	"slices"
 
+	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
 
@@ -24,12 +28,6 @@ func AddCommand() *cli.Command {
 				Value:   false,
 				Usage:   "dry run",
 			},
-			&cli.BoolFlag{
-				Name:    "file",
-				Aliases: []string{"f"},
-				Value:   false,
-				Usage:   "file only",
-			},
 			&cli.IntFlag{
 				Name:    "retries",
 				Aliases: []string{"r"},
@@ -43,13 +41,29 @@ func AddCommand() *cli.Command {
 				Usage:   "save only",
 			},
 			&cli.IntFlag{
-				Name:    "tracks",
-				Aliases: []string{"t"},
+				Name:    "parallel",
+				Aliases: []string{"l"},
 				Value:   3,
-				Usage:   "parallel tracks",
+				Usage:   "parallel downloads",
+			},
+			&cli.BoolFlag{
+				Name:    "write",
+				Aliases: []string{"w"},
+				Value:   false,
+				Usage:   "write only",
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+
+			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
+			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
+			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			if err != nil {
+				return err
+			}
+
+			var queue internal.Queue = slices.Collect(maps.Values(packfile.Packages))
+			queue.Start(5)
 			return nil
 		},
 	}
