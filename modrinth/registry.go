@@ -31,8 +31,7 @@ func (registry ModrinthRegistry) IDEnvironment(id string, environment gsmclib.Mo
 		return nil, nil, err
 	}
 
-	hashes := make([]string, 0, len(versions))
-	pkgs := make(map[string]gsmclib.Package, len(versions))
+	hashes, pkgs := make([]string, 0, len(versions)), make(map[string]gsmclib.Package, len(versions))
 
 VersionLoop:
 	for _, version := range versions {

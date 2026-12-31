@@ -1,7 +1,6 @@
 package gsmclib
 
 import (
-	"slices"
 	"strings"
 )
 
@@ -29,60 +28,20 @@ const VanillaLoader Loader = "VANILLA"
 const UnknownLoader Loader = "UNKNOWN"
 
 func CoerceLoader[T ~string](str T) Loader {
-	switch loader := Loader(strings.ToUpper(string(str))); loader {
-	case
-		DatapackLoader,
-		FabricLoader, ForgeLoader, NeoForgeLoader, QuiltLoader,
-		BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader,
-		VanillaLoader:
+	switch loader := Loader(strings.ToUpper(string(str))); true {
+	case loader == VanillaLoader, LoaderType(loader) != UnknownType:
 		return loader
 	default:
 		return UnknownLoader
 	}
 }
 
-func (loader Loader) IsDatapackLoader() bool {
-	switch loader {
-	case DatapackLoader:
-		return true
-	default:
-		return false
+func EnsureLoader(loaders ...Loader) Loader {
+	for _, loader := range loaders {
+		if loader != UnknownLoader {
+			return loader
+		}
 	}
-}
 
-func (loader Loader) IsModLoader() bool {
-	switch loader {
-	case FabricLoader, ForgeLoader, NeoForgeLoader, QuiltLoader:
-		return true
-	default:
-		return false
-	}
-}
-
-func (loader Loader) IsPluginLoader() bool {
-	switch loader {
-	case BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader:
-		return true
-	default:
-		return false
-	}
-}
-
-func (loader Loader) Or(fallback Loader) Loader {
-	if loader != UnknownLoader {
-		return loader
-	} else {
-		return fallback
-	}
-}
-
-func (loader Loader) Which(loaders []Loader) Loader {
-	switch true {
-	case loader == UnknownLoader:
-		return UnknownLoader
-	case slices.Contains(loaders, loader):
-		return loader
-	default:
-		return UnknownLoader
-	}
+	return UnknownLoader
 }

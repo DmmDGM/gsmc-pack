@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"path/filepath"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -16,9 +17,11 @@ func ListCommand() *cli.Command {
 			mcdir := cmd.String("mcdir")
 			instance := gsmclib.ReadInstance(mcdir)
 
-			packfilename := cmd.String("packfile")
-			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
-			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			srcpath := cmd.String("packfile")
+			if !filepath.IsAbs(srcpath) {
+				srcpath = filepath.Join(mcdir, srcpath)
+			}
+			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}

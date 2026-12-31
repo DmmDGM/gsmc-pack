@@ -23,8 +23,7 @@ var LoaderMapper = map[string]gsmclib.Loader{
 var LoaderUnmapper = xmaps.Reverse(LoaderMapper)
 
 var MCVersionMapper = func(mversion string) (gsmclib.MCVersion, bool) {
-	mcversion := gsmclib.CoerceMCVersion(mversion)
-	return mcversion, mcversion != gsmclib.UnknownMCVersion
+	return gsmclib.MCVersion(mversion), mversion != ""
 }
 
 var MCVersionUnmapper = func(mcversion gsmclib.MCVersion) (string, bool) {
@@ -33,14 +32,7 @@ var MCVersionUnmapper = func(mcversion gsmclib.MCVersion) (string, bool) {
 
 var PkgtypeMapper = func(mloader string) (gsmclib.Type, bool) {
 	if loader, ok := LoaderMapper[mloader]; ok {
-		switch true {
-		case loader.IsDatapackLoader():
-			return gsmclib.DatapackType, true
-		case loader.IsModLoader():
-			return gsmclib.ModType, true
-		case loader.IsPluginLoader():
-			return gsmclib.PluginType, true
-		}
+		return gsmclib.LoaderType(loader), true
 	}
 
 	if _, ok := ShaderMapper[mloader]; ok {

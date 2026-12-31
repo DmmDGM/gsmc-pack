@@ -10,18 +10,19 @@ func XxprintPackage(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile)
 	envloader := gsmclib.CoerceLoader(packfile.Environment.Loader)
 	envmcversion := gsmclib.CoerceMCVersion(packfile.Environment.MCVersion)
 	envshader := gsmclib.CoerceShader(packfile.Environment.Shader)
-	whichloader := envloader.Which(pkg.Environment.Loaders)
-	whichmcversion := envmcversion.Which(pkg.Environment.MCVersions)
-	whichshader := envshader.Which(pkg.Environment.Shaders)
+
 	loaderOK := whichloader != gsmclib.UnknownLoader
 	mcversionOK := whichmcversion != gsmclib.UnknownMCVersion
 	shaderOK := whichshader != gsmclib.UnknownShader
+	whichloader := envloader.Which(pkg.Environment.Loaders)
+	whichmcversion := envmcversion.Which(pkg.Environment.MCVersions)
+	whichshader := envshader.Which(pkg.Environment.Shaders)
 	envOK := loaderOK && mcversionOK && shaderOK
 	Hprintf("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(envOK, "COMPATIBLE", "INCOMPATIBLE"))
 
-	pkgloader := whichloader.Or(xslices.Ensure(pkg.Environment.Loaders, gsmclib.VanillaLoader)[0])
-	pkgmcversion := whichmcversion.Or(xslices.Ensure(pkg.Environment.MCVersions, gsmclib.LatestMCVersion)[0])
-	pkgshader := whichshader.Or(xslices.Ensure(pkg.Environment.Shaders, gsmclib.VanillaShader)[0])
+	pkgloader := gsmclib.EnsureLoader(whichloader, xslices.Ensure(pkg.Environment.Loaders, gsmclib.VanillaLoader)[0])
+	pkgmcversion := gsmclib.EnsureMCVersion(whichmcversion, xslices.Ensure(pkg.Environment.MCVersions, gsmclib.LatestMCVersion)[0])
+	pkgshader := gsmclib.EnsureShader(whichshader, xslices.Ensure(pkg.Environment.Shaders, gsmclib.VanillaShader)[0])
 	Hprintf("Environment:", 1, 15, "running %s got %s (loader) [%s]\n", envloader, pkgloader, xstrings.Ternary(loaderOK, "OK", "ERR"))
 	Hprintf("            ", 1, 15, "running %s got %s (shader) [%s]\n", envshader, pkgshader, xstrings.Ternary(shaderOK, "OK", "ERR"))
 	Hprintf("            ", 1, 15, "running %s got %s (mcversion) [%s]\n", envmcversion, pkgmcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))

@@ -8,10 +8,10 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 )
 
-func XxprintStat(mcdir, packfilepath string, packfile gsmclib.Packfile, instance gsmclib.Instance, entries map[string]Entry) {
+func XxprintStat(mcdir, srcpath string, packfile gsmclib.Packfile, instance gsmclib.Instance, entries map[string]Entry) {
 	name, id := packfile.Name, xstrings.Or(packfile.ID, "n/a")
 	if name == "" {
-		name = xstrings.Or(filepath.Base(packfilepath), "N/A")
+		name = xstrings.Or(filepath.Base(srcpath), "N/A")
 	}
 	Hprintf("Name:", 1, 13, "%s <%s>\n", name, id)
 
@@ -34,9 +34,9 @@ func XxprintStat(mcdir, packfilepath string, packfile gsmclib.Packfile, instance
 	Hprintf("          ", 1, 13, "  ├──  %*s :: %d File(s)\n", 14, gsmclib.InstanceResourcepacksDirpath, resourcepacks)
 	Hprintf("          ", 1, 13, "  └──  %*s :: %d File(s)\n", 14, gsmclib.InstanceShaderpacksDirpath, shaderpacks)
 
-	loader := packfile.Environment.Loader.Or(gsmclib.UnknownLoader)
-	mcversion := packfile.Environment.MCVersion.Or(gsmclib.UnknownMCVersion)
-	shader := packfile.Environment.Shader.Or(gsmclib.UnknownShader)
+	loader := gsmclib.CoerceLoader(packfile.Environment.Loader)
+	mcversion := gsmclib.CoerceMCVersion(packfile.Environment.MCVersion)
+	shader := gsmclib.CoerceShader(packfile.Environment.Shader)
 	Hprintf("Environment:", 1, 13, "running %s (loader)\n", loader)
 	Hprintf("            ", 1, 13, "running %s (shader)\n", shader)
 	Hprintf("            ", 1, 13, "running %s (mcversion)\n", mcversion)
@@ -61,7 +61,7 @@ func XxprintStat(mcdir, packfilepath string, packfile gsmclib.Packfile, instance
 	}
 	Hprintf("Packages:", 1, 13, "%d Package(s) :: %d Compatible :: %d Installed\n", len(packfile.Packages), compatible, installed)
 
-	Hprintf("Packfile:", 1, 13, "%s\n", packfilepath)
+	Hprintf("Packfile:", 1, 13, "%s\n", srcpath)
 
 	version := xstrings.Or(packfile.Version, "(no version)")
 	Hprintf("Version:", 1, 13, "%s\n", version)

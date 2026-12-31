@@ -24,3 +24,25 @@ func CoerceType[T ~string](str T) Type {
 		return UnknownType
 	}
 }
+
+func LoaderType(loader Loader) Type {
+	switch loader {
+	case DatapackLoader:
+		return DatapackType
+	case FabricLoader, ForgeLoader, NeoForgeLoader, QuiltLoader:
+		return ModType
+	case BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader:
+		return PluginType
+	default:
+		return UnknownType
+	}
+}
+
+func ShaderType(shader Shader) Type {
+	switch shader {
+	case IrisShader, OptifineShader:
+		return ShaderpackType
+	default:
+		return UnknownType
+	}
+}

@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"path/filepath"
 	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
@@ -22,18 +23,19 @@ func InfoCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
+			files := cmd.StringArgs("files")
+
 			mcdir := cmd.String("mcdir")
 			instance := gsmclib.ReadInstance(mcdir)
 
-			packfilename := cmd.String("packfile")
-			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
-			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			srcpath := cmd.String("packfile")
+			if !filepath.IsAbs(srcpath) {
+				srcpath = filepath.Join(mcdir, srcpath)
+			}
+			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}
-
-			files := cmd.StringArgs("files")
-			total := len(files)
 
 			for index, file := range files {
 				hash, err := gsmclib.HashPackage(file)
@@ -46,7 +48,7 @@ func InfoCommand() *cli.Command {
 					}
 				}
 				if err != nil {
-					internal.XprintIndexed(file, index, total,
+					internal.XprintIndexed(file, index, len(files),
 						func() { internal.XxprintError("Bad file.") },
 					)
 					continue
@@ -54,7 +56,7 @@ func InfoCommand() *cli.Command {
 
 				metadata, err := reader.MetadataReader.Read(file)
 				if err != nil {
-					internal.XprintIndexed(file, index, total,
+					internal.XprintIndexed(file, index, len(files),
 						func() { internal.XxprintError("Bad metadata.") },
 					)
 					continue
@@ -74,12 +76,12 @@ func InfoCommand() *cli.Command {
 				}
 
 				if tracked {
-					internal.XprintIndexed(file, index, total,
+					internal.XprintIndexed(file, index, len(files),
 						func() { internal.XxprintMetadata(hash, tracked, installed, metadata, file, locations) },
 						func() { internal.XxprintPackage(hash, pkg, packfile) },
 					)
 				} else {
-					internal.XprintIndexed(file, index, total,
+					internal.XprintIndexed(file, index, len(files),
 						func() { internal.XxprintMetadata(hash, tracked, installed, metadata, file, locations) },
 					)
 				}

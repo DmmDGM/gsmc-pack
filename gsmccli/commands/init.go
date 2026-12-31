@@ -3,6 +3,7 @@ package commands
 import (
 	"context"
 	"encoding/json"
+	"path/filepath"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -36,16 +37,18 @@ func InitCommand() *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			dry, force, yes := cmd.Bool("dry"), cmd.Bool("new"), cmd.Bool("yes")
 
-			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
-			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
-			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(srcpath) {
+				srcpath = filepath.Join(mcdir, srcpath)
+			}
+			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err == nil {
 				if force {
-					if !yes && !internal.AskfYes("Packfile '%s' already exists, start over?", packfilepath) {
+					if !yes && !internal.AskfYes("Packfile '%s' already exists, start over?", srcpath) {
 						return internal.Exitf("Initialization canceled.\n")
 					}
 				} else {
-					if !yes && !internal.AskfYes("Packfile '%s' already exists, reinitialize?", packfilepath) {
+					if !yes && !internal.AskfYes("Packfile '%s' already exists, reinitialize?", srcpath) {
 						return internal.Exitf("Initialization canceled.\n")
 					}
 				}
@@ -57,12 +60,12 @@ func InitCommand() *cli.Command {
 				} else {
 					return internal.Exitf("%s\n", string(data))
 				}
-			} else if !yes && !internal.AskfYes("Write to packfile '%s'?", packfilepath) {
+			} else if !yes && !internal.AskfYes("Write to packfile '%s'?", srcpath) {
 				return internal.Exitf("Initialization canceled.\n")
-			} else if err = gsmclib.WritePackfile(packfilepath, packfile); err != nil {
+			} else if err = gsmclib.WritePackfile(srcpath, packfile); err != nil {
 				return err
 			} else {
-				return internal.Exitf("Initialized packfile '%s'!\n", packfilepath)
+				return internal.Exitf("Initialized packfile '%s'!\n", srcpath)
 			}
 		},
 	}

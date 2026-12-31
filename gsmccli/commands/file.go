@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"path/filepath"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -28,30 +29,29 @@ func FileCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			retries := cmd.Int("retries")
+			files, retries := cmd.StringArgs("files"), cmd.Int("retries")
 
-			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
-			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
-			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(srcpath) {
+				srcpath = filepath.Join(mcdir, srcpath)
+			}
+			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}
-
-			files := cmd.StringArgs("files")
-			total := len(files)
 
 		FileLoop:
 			for index, file := range files {
 				for _, registry := range internal.Registries {
 					if hash, pkg, err := registry.File(file, retries); err == nil {
-						internal.XprintIndexed(file, index, total,
+						internal.XprintIndexed(file, index, len(files),
 							func() { internal.XxprintPackage(hash, pkg, packfile) },
 						)
 						continue FileLoop
 					}
 				}
 
-				internal.XprintIndexed(file, index, total,
+				internal.XprintIndexed(file, index, len(files),
 					func() { internal.XxprintError("No compatible results.") },
 				)
 			}

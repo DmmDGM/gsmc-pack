@@ -3,6 +3,7 @@ package commands
 import (
 	"context"
 	"maps"
+	"path/filepath"
 	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
@@ -54,9 +55,11 @@ func AddCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			mcdir, packfilename := cmd.String("mcdir"), cmd.String("packfile")
-			packfilepath := gsmclib.JoinPackfilepath(mcdir, packfilename)
-			packfile, err := gsmclib.ReadPackfile(packfilepath)
+			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(srcpath) {
+				srcpath = filepath.Join(mcdir, srcpath)
+			}
+			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}

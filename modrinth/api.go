@@ -54,16 +54,16 @@ func ProjectVersions(projectID string, environment gsmclib.MonoEnvironment, retr
 		}
 	}
 
-	var version []VersionObject
+	var versions []VersionObject
 	url := url.URL{
 		Host:     "api.modrinth.com",
 		Path:     fmt.Sprintf("/v2/project/%s/version", projectID),
 		RawQuery: query.Encode(),
 		Scheme:   "https",
 	}
-	err := NewGetSession(url.String()).DoDecodeJSONWithRetries(retries, &version)
-	slices.SortFunc(version, func(a, b VersionObject) int { return b.DatePublished.Compare(a.DatePublished) })
-	return version, err
+	err := NewGetSession(url.String()).DoDecodeJSONWithRetries(retries, &versions)
+	slices.SortFunc(versions, func(a, b VersionObject) int { return b.DatePublished.Compare(a.DatePublished) })
+	return versions, err
 }
 
 // https://docs.modrinth.com/api/operations/getversion/
