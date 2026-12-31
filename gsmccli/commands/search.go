@@ -44,7 +44,7 @@ func SearchCommand() *cli.Command {
 			for index, query := range queries {
 				switch api, id, tag, environment := internal.Query(query); true {
 				case tag != nil:
-					for _, registry := range internal.Registry(api.Or(gsmclib.AnyAPI)) {
+					for _, registry := range internal.Registry(api) {
 						if hash, pkg, err := registry.IDTag(id, *tag, retries); err == nil {
 							internal.XprintIndexed(query, index, total,
 								func() { internal.XxprintPackage(hash, pkg, packfile) },
@@ -66,7 +66,7 @@ func SearchCommand() *cli.Command {
 						Shader:    environment.Shader.Or(packfile.Environment.Shader),
 					}
 
-					for _, registry := range internal.Registry(api.Or(gsmclib.AnyAPI)) {
+					for _, registry := range internal.Registry(api) {
 						hashes, pkgs, err := registry.IDEnvironment(id, override, retries)
 						if err == nil && len(hashes) > 0 {
 							internal.XprintIndexed(query, index, total,

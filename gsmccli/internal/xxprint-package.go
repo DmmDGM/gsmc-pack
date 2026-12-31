@@ -7,21 +7,21 @@ import (
 )
 
 func XxprintPackage(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile) {
-	whichloader := packfile.Environment.Loader.Which(pkg.Environment.Loaders)
-	whichmcversion := packfile.Environment.MCVersion.Which(pkg.Environment.MCVersions)
-	whichshader := packfile.Environment.Shader.Which(pkg.Environment.Shaders)
+	envloader := gsmclib.CoerceLoader(packfile.Environment.Loader)
+	envmcversion := gsmclib.CoerceMCVersion(packfile.Environment.MCVersion)
+	envshader := gsmclib.CoerceShader(packfile.Environment.Shader)
+	whichloader := envloader.Which(pkg.Environment.Loaders)
+	whichmcversion := envmcversion.Which(pkg.Environment.MCVersions)
+	whichshader := envshader.Which(pkg.Environment.Shaders)
 	loaderOK := whichloader != gsmclib.UnknownLoader
 	mcversionOK := whichmcversion != gsmclib.UnknownMCVersion
 	shaderOK := whichshader != gsmclib.UnknownShader
 	envOK := loaderOK && mcversionOK && shaderOK
 	Hprintf("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(envOK, "COMPATIBLE", "INCOMPATIBLE"))
 
-	envloader := packfile.Environment.Loader.Or(gsmclib.UnknownLoader)
-	envmcversion := packfile.Environment.MCVersion.Or(gsmclib.UnknownMCVersion)
-	envshader := packfile.Environment.Shader.Or(gsmclib.UnknownShader)
-	pkgloader := whichloader.Or(xslices.Ensure(pkg.Environment.Loaders, gsmclib.NoLoader)[0])
+	pkgloader := whichloader.Or(xslices.Ensure(pkg.Environment.Loaders, gsmclib.VanillaLoader)[0])
 	pkgmcversion := whichmcversion.Or(xslices.Ensure(pkg.Environment.MCVersions, gsmclib.LatestMCVersion)[0])
-	pkgshader := whichshader.Or(xslices.Ensure(pkg.Environment.Shaders, gsmclib.NoShader)[0])
+	pkgshader := whichshader.Or(xslices.Ensure(pkg.Environment.Shaders, gsmclib.VanillaShader)[0])
 	Hprintf("Environment:", 1, 15, "running %s got %s (loader) [%s]\n", envloader, pkgloader, xstrings.Ternary(loaderOK, "OK", "ERR"))
 	Hprintf("            ", 1, 15, "running %s got %s (shader) [%s]\n", envshader, pkgshader, xstrings.Ternary(shaderOK, "OK", "ERR"))
 	Hprintf("            ", 1, 15, "running %s got %s (mcversion) [%s]\n", envmcversion, pkgmcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))

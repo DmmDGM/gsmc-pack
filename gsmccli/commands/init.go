@@ -51,7 +51,7 @@ func InitCommand() *cli.Command {
 				}
 			}
 
-			if packfile = packfile.Initialize(); dry {
+			if dry {
 				if data, err := json.MarshalIndent(packfile, "", "    "); err != nil {
 					return err
 				} else {

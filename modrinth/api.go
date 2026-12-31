@@ -13,11 +13,11 @@ import (
 func Package(version VersionObject, file FileObject) (string, gsmclib.Package) {
 	return file.Hashes.SHA1, gsmclib.Package{
 		Environment: gsmclib.PolyEnvironment{
-			Loaders:    xslices.Ensure(xslices.Mapper(version.Loaders, LoaderMapper), gsmclib.AnyLoader),
-			MCVersions: xslices.Ensure(xslices.MapperFunc(version.GameVersions, MCVersionMapper), gsmclib.AnyMCVersion),
-			Shaders:    xslices.Ensure(xslices.Mapper(version.Loaders, ShaderMapper), gsmclib.AnyShader),
+			Loaders:    xslices.Mapper(version.Loaders, LoaderMapper),
+			MCVersions: xslices.MapperFunc(version.GameVersions, MCVersionMapper),
+			Shaders:    xslices.Mapper(version.Loaders, ShaderMapper),
 		},
-		Types:    xslices.Ensure(xslices.MapperFunc(version.Loaders, PkgtypeMapper), gsmclib.AnyType),
+		Types:    xslices.MapperFunc(version.Loaders, PkgtypeMapper),
 		Upstream: gsmclib.Upstream{API: gsmclib.ModrinthAPI, ID: version.ProjectID, Tag: version.ID, URL: file.URL},
 	}
 }
@@ -34,7 +34,7 @@ func ProjectID(slug string, retries int) (ProjectIDObject, error) {
 func ProjectVersions(projectID string, environment gsmclib.MonoEnvironment, retries int) ([]VersionObject, error) {
 	query := url.Values{}
 
-	mcversions := xslices.Ensure(xslices.MapperFunc([]gsmclib.MCVersion{environment.MCVersion}, MCVersionUnmapper))
+	mcversions := xslices.MapperFunc([]gsmclib.MCVersion{environment.MCVersion}, MCVersionUnmapper)
 	if len(mcversions) > 0 {
 		if value, err := json.Marshal(mcversions); err == nil {
 			query.Add("game_versions", string(value))
@@ -46,8 +46,8 @@ func ProjectVersions(projectID string, environment gsmclib.MonoEnvironment, retr
 		query.Add("include_changelog", string(value))
 	}
 
-	loaders := xslices.Ensure(xslices.Mapper([]gsmclib.Loader{environment.Loader}, LoaderUnmapper))
-	shaders := xslices.Ensure(xslices.Mapper([]gsmclib.Shader{environment.Shader}, ShaderUnmapper))
+	loaders := xslices.Mapper([]gsmclib.Loader{environment.Loader}, LoaderUnmapper)
+	shaders := xslices.Mapper([]gsmclib.Shader{environment.Shader}, ShaderUnmapper)
 	if mloaders := slices.Concat(loaders, shaders); len(mloaders) > 0 {
 		if value, err := json.Marshal(mloaders); err == nil {
 			query.Add("loaders", string(value))

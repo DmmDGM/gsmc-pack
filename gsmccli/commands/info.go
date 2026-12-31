@@ -68,7 +68,7 @@ func InfoCommand() *cli.Command {
 						locations = slices.Concat(locations, paths)
 
 						if !installed && tracked {
-							installed = pkgtype.Which(pkg.Types) != gsmclib.UnknownType
+							installed = slices.Contains(pkg.Types, pkgtype)
 						}
 					}
 				}

@@ -1,8 +1,6 @@
 package modrinth
 
-import (
-	"github.com/dmmdgm/gsmc-pack/gsmclib"
-)
+import "github.com/dmmdgm/gsmc-pack/gsmclib"
 
 type ModrinthRegistry struct{}
 
@@ -19,7 +17,7 @@ func (registry ModrinthRegistry) File(srcpath string, retries int) (string, gsmc
 
 	for _, file := range version.Files {
 		if file.Hashes.SHA1 == hash {
-			hash, pkg := Package(version, file)
+			_, pkg := Package(version, file)
 			return hash, pkg, nil
 		}
 	}

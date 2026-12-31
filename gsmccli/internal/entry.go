@@ -33,7 +33,7 @@ func Entries(packfile gsmclib.Packfile, instance gsmclib.Instance) map[string]En
 		for hash, entrypaths := range directory {
 			if entry, ok := entries[hash]; ok {
 				if !entry.Installed && entry.Package != nil {
-					entry.Installed = pkgtype.Which(entry.Package.Types) != gsmclib.UnknownType
+					entry.Installed = slices.Contains(entry.Package.Types, pkgtype)
 				}
 
 				entry.Locations = slices.Concat(entry.Locations, entrypaths)

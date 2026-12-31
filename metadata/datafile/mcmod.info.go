@@ -1,8 +1,6 @@
 package datafile
 
-import (
-	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
-)
+import "github.com/dmmdgm/gsmc-pack/metadata/metadata"
 
 type MCModInfo []struct {
 	AuthorList  []string `json:"authorList"`

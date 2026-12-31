@@ -6,8 +6,3 @@ type Upstream struct {
 	Tag string `json:"tag"`
 	URL string `json:"url"`
 }
-
-func (upstream Upstream) Initialize() Upstream {
-	upstream.API = CoerceAPI(upstream.API).Or(AnyAPI)
-	return upstream
-}

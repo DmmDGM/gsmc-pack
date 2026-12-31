@@ -44,11 +44,3 @@ func WritePackfile(packfilepath string, packfile Packfile) error {
 
 	return os.WriteFile(packfilepath, data, 0644)
 }
-
-func (packfile Packfile) Initialize() Packfile {
-	packfile.Environment = packfile.Environment.Initialize()
-	for hash, pkg := range packfile.Packages {
-		packfile.Packages[hash] = pkg.Initialize()
-	}
-	return packfile
-}

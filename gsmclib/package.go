@@ -5,8 +5,6 @@ import (
 	"encoding/hex"
 	"io"
 	"os"
-
-	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 )
 
 type Package struct {
@@ -25,12 +23,4 @@ func HashPackage(srcpath string) (string, error) {
 	hash := sha1.New()
 	_, err = io.Copy(hash, file)
 	return hex.EncodeToString(hash.Sum(nil)), err
-}
-
-func (pkg Package) Initialize() Package {
-	pkgtypeSelector := func(pkgtype Type) bool { return CoerceType(pkgtype) != UnknownType }
-	pkg.Environment = pkg.Environment.Initialize()
-	pkg.Types = xslices.Ensure(xslices.SelectFunc(pkg.Types, pkgtypeSelector), AnyType)
-	pkg.Upstream = pkg.Upstream.Initialize()
-	return pkg
 }

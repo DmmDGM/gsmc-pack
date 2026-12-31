@@ -7,20 +7,16 @@ import (
 
 type MCVersion string
 
-const (
-	AnyMCVersion     MCVersion = "ANYMCVERSION"
-	LatestMCVersion  MCVersion = "26.4.1"
-	UnknownMCVersion MCVersion = "UNKNOWNMCVERSION"
-)
+const LatestMCVersion MCVersion = "26.4.1"
+
+const UnknownMCVersion MCVersion = "UNKNOWN"
 
 func CoerceMCVersion[T ~string](str T) MCVersion {
 	switch mcversion := MCVersion(strings.ToUpper(string(str))); mcversion {
-	case LatestMCVersion, "MCLATEST":
-		return LatestMCVersion
-	case AnyMCVersion, "*":
-		return AnyMCVersion
-	case UnknownMCVersion, "":
+	case "":
 		return UnknownMCVersion
+	case UnknownMCVersion:
+		return mcversion
 	default:
 		return MCVersion(str)
 	}
@@ -38,8 +34,6 @@ func (mcversion MCVersion) Which(mcversions []MCVersion) MCVersion {
 	switch true {
 	case mcversion == UnknownMCVersion:
 		return UnknownMCVersion
-	case mcversion == AnyMCVersion, slices.Contains(mcversions, AnyMCVersion):
-		return AnyMCVersion
 	case slices.Contains(mcversions, mcversion):
 		return mcversion
 	default:

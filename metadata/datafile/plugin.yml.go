@@ -1,8 +1,6 @@
 package datafile
 
-import (
-	"github.com/dmmdgm/gsmc-pack/metadata/metadata"
-)
+import "github.com/dmmdgm/gsmc-pack/metadata/metadata"
 
 type PluginYAML struct {
 	Author      string   `yaml:"author"`

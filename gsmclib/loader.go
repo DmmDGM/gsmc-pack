@@ -7,9 +7,7 @@ import (
 
 type Loader string
 
-const (
-	DatapackLoader Loader = "DATAPACK"
-)
+const DatapackLoader Loader = "DATAPACK"
 
 const (
 	FabricLoader   Loader = "FABRIC"
@@ -26,23 +24,18 @@ const (
 	SpigotLoader Loader = "SPIGOT"
 )
 
-const (
-	AnyLoader     Loader = "ANYLOADER"
-	NoLoader      Loader = "NOLOADER"
-	UnknownLoader Loader = "UNKNOWNLOADER"
-)
+const VanillaLoader Loader = "VANILLA"
+
+const UnknownLoader Loader = "UNKNOWN"
 
 func CoerceLoader[T ~string](str T) Loader {
 	switch loader := Loader(strings.ToUpper(string(str))); loader {
 	case
 		DatapackLoader,
 		FabricLoader, ForgeLoader, NeoForgeLoader, QuiltLoader,
-		BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader:
+		BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader,
+		VanillaLoader:
 		return loader
-	case AnyLoader, "*":
-		return AnyLoader
-	case NoLoader:
-		return NoLoader
 	default:
 		return UnknownLoader
 	}
@@ -87,8 +80,6 @@ func (loader Loader) Which(loaders []Loader) Loader {
 	switch true {
 	case loader == UnknownLoader:
 		return UnknownLoader
-	case loader == AnyLoader, slices.Contains(loaders, AnyLoader):
-		return AnyLoader
 	case slices.Contains(loaders, loader):
 		return loader
 	default:
