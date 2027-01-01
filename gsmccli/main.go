@@ -4,7 +4,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/commands"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/command"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -34,19 +34,19 @@ func New() *cli.Command {
 			},
 		},
 		Commands: []*cli.Command{
-			commands.InitCommand(),
-			commands.SyncCommand(),
-			commands.AddCommand(),
-			commands.UpdateCommand(),
-			commands.RemoveCommand(),
-			commands.StatCommand(),
-			commands.ListCommand(),
-			commands.InfoCommand(),
-			commands.FileCommand(),
-			commands.SearchCommand(),
-			commands.TrackCommand(),
-			commands.TrackallCommand(),
-			commands.MigrateCommand(),
+			command.InitCommand(),
+			command.SyncCommand(),
+			command.AddCommand(),
+			command.UpdateCommand(),
+			command.RemoveCommand(),
+			command.StatCommand(),
+			command.ListCommand(),
+			command.InfoCommand(),
+			command.FileCommand(),
+			command.SearchCommand(),
+			command.TrackCommand(),
+			command.TrackallCommand(),
+			command.MigrateCommand(),
 		},
 		UseShortOptionHandling: true,
 	}
