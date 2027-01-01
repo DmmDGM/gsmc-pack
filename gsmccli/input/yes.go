@@ -1,11 +1,11 @@
-package internal
+package input
 
 import (
 	"fmt"
 	"strings"
 )
 
-func AskfYes(format string, args ...any) bool {
+func Yes(format string, args ...any) bool {
 	prompt := fmt.Sprintf("%s [y/N] ", format)
 	fmt.Printf(prompt, args...)
 

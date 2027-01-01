@@ -4,7 +4,7 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/metadata/reader"
 	"github.com/urfave/cli/v3"
@@ -24,52 +24,46 @@ func InfoCommand() *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			args := cmd.StringArgs("files")
 
-			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
-			if !filepath.IsAbs(srcpath) {
-				srcpath = filepath.Join(mcdir, srcpath)
+			mcdir, pfpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(pfpath) {
+				pfpath = filepath.Join(mcdir, pfpath)
 			}
 
-			instance := gsmclib.ReadInstance(mcdir)
-			packfile, err := gsmclib.ReadPackfile(srcpath)
+			packfile, err := gsmclib.ReadPackfile(pfpath)
 			if err != nil {
 				return err
 			}
 
+			instance := gsmclib.ReadInstance(mcdir)
+
 			for index, arg := range args {
 				var pkgpath, pkghash string
 				if dirs, ok := instance[arg]; ok {
-					for dirpath, filenames := range dirs {
-						if len(filenames) > 0 {
-							pkgpath, pkghash = filepath.Join(filenames[0]), arg
-							break
-						}
-					}
-
-					if pkgpath == "" {
-						internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintError("Bad argument.") })
-						continue
+					for _, pkgpaths := range dirs {
+						pkgpath, pkghash = pkgpaths[0], arg
+						break
 					}
 				} else if hash, err := gsmclib.HashPackage(arg); err == nil {
 					pkgpath, pkghash = arg, hash
 				} else {
-					internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintError("Bad argument.") })
+					output.Index(arg, index, len(args), func() { output.Error("Bad argument.") })
 					continue
 				}
 
 				metadata, err := reader.MetadataReader.Read(pkgpath)
 				if err != nil {
-					internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintError("Bad metadata.") })
+					output.Index(arg, index, len(args), func() { output.Error("Bad metadata.") })
 					continue
 				}
 
 				if pkg, tracked := packfile.Packages[pkghash]; tracked {
-					internal.XprintIndexed(arg, index, len(args),
-						func() { internal.XxprintMetadata(pkghash, pkgpath, metadata, instance) },
-						func() { internal.XxprintPackage(pkghash, pkg, packfile) },
+					output.Index(arg, index, len(args),
+						func() { output.Metadata(pkghash, pkgpath, metadata, instance) },
+						func() { output.Package(pkghash, pkg, packfile) },
 					)
 				} else {
-					internal.XprintIndexed(arg, index, len(args),
-						func() { internal.XxprintMetadata(pkghash, pkgpath, metadata, instance) },
+					output.Index(arg, index, len(args),
+						func() { output.Metadata(pkghash, pkgpath, metadata, instance) },
 					)
 				}
 			}

@@ -1,4 +1,4 @@
-package internal
+package output
 
 import (
 	"slices"
@@ -8,7 +8,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 )
 
-func XxprintPackage(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile) {
+func Package(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile) {
 	loader, loaderOK := gsmclib.UnknownLoader, false
 	if slices.Contains(pkg.Environment.Loaders, packfile.Environment.Loader) {
 		loader, loaderOK = packfile.Environment.Loader, true
@@ -36,27 +36,27 @@ func XxprintPackage(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile)
 		shader, shaderOK = pkg.Environment.Shaders[0], false
 	}
 
-	Hprintf("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(loaderOK && mcversionOK && shaderOK, "COMPATIBLE", "INCOMPATIBLE"))
-	Hprintf("Environment:", 1, 15, "running %s need %s (loader) [%s]\n", packfile.Environment.Loader, loader, xstrings.Ternary(loaderOK, "OK", "ERR"))
-	Hprintf("            ", 1, 15, "running %s need %s (shader) [%s]\n", packfile.Environment.Shader, shader, xstrings.Ternary(shaderOK, "OK", "ERR"))
-	Hprintf("            ", 1, 15, "running %s need %s (mcversion) [%s]\n", packfile.Environment.MCVersion, mcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))
+	Line("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(loaderOK && mcversionOK && shaderOK, "COMPATIBLE", "INCOMPATIBLE"))
+	Line("Environment:", 1, 15, "running %s need %s (loader) [%s]\n", packfile.Environment.Loader, loader, xstrings.Ternary(loaderOK, "OK", "ERR"))
+	Line("            ", 1, 15, "running %s need %s (shader) [%s]\n", packfile.Environment.Shader, shader, xstrings.Ternary(shaderOK, "OK", "ERR"))
+	Line("            ", 1, 15, "running %s need %s (mcversion) [%s]\n", packfile.Environment.MCVersion, mcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))
 
-	Hprintf("Hash:", 1, 15, "%s (SHA1)\n", hash)
+	Line("Hash:", 1, 15, "%s (SHA1)\n", hash)
 
 	pkgloaders := xslices.Ensure(pkg.Environment.Loaders, gsmclib.UnknownLoader)
 	pkgmcversions := xslices.Ensure(pkg.Environment.MCVersions, gsmclib.UnknownMCVersion)
 	pkgshaders := xslices.Ensure(pkg.Environment.Shaders, gsmclib.UnknownShader)
-	HprintSlice("Supports:", 1, 15, pkgloaders, 10, packfile.Environment.Loader)
-	HprintSlice("         ", 1, 15, pkgshaders, 10, packfile.Environment.Shader)
-	HprintSlice("         ", 1, 15, pkgmcversions, 10, packfile.Environment.MCVersion)
+	Slice("Supports:", 1, 15, pkgloaders, 10, packfile.Environment.Loader)
+	Slice("         ", 1, 15, pkgshaders, 10, packfile.Environment.Shader)
+	Slice("         ", 1, 15, pkgmcversions, 10, packfile.Environment.MCVersion)
 
 	pkgtypes := xslices.Ensure(pkg.Types, gsmclib.UnknownType)
-	HprintSlice("Types:", 1, 15, pkgtypes, 10)
+	Slice("Types:", 1, 15, pkgtypes, 10)
 
 	upstreamAPI := xstrings.Or(pkg.Upstream.API, gsmclib.UnknownAPI)
 	upstreamID := xstrings.Or(pkg.Upstream.ID, "---")
 	upstreamTag := xstrings.Or(pkg.Upstream.Tag, "---")
 	upstreamURL := xstrings.Or(pkg.Upstream.URL, "(no url)")
-	Hprintf("Upstream:", 1, 15, "%s:%s@%s\n", upstreamAPI, upstreamID, upstreamTag)
-	Hprintf("         ", 1, 15, "%s\n", upstreamURL)
+	Line("Upstream:", 1, 15, "%s:%s@%s\n", upstreamAPI, upstreamID, upstreamTag)
+	Line("         ", 1, 15, "%s\n", upstreamURL)
 }

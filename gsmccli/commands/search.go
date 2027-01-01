@@ -4,7 +4,8 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 	"github.com/urfave/cli/v3"
@@ -32,32 +33,28 @@ func SearchCommand() *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			args, retries := cmd.StringArgs("queries"), cmd.Int("retries")
 
-			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
-			if !filepath.IsAbs(srcpath) {
-				srcpath = filepath.Join(mcdir, srcpath)
+			mcdir, pfpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(pfpath) {
+				pfpath = filepath.Join(mcdir, pfpath)
 			}
 
-			packfile, err := gsmclib.ReadPackfile(srcpath)
+			packfile, err := gsmclib.ReadPackfile(pfpath)
 			if err != nil {
 				return err
 			}
 
 		QueryLoop:
 			for index, arg := range args {
-				switch api, id, tag, environment := internal.Query(arg); true {
+				switch api, id, tag, environment := manager.Query(arg); true {
 				case tag != nil:
-					for _, registry := range internal.Registry(api) {
+					for _, registry := range manager.Registry(api) {
 						if hash, pkg, err := registry.IDTag(id, *tag, retries); err == nil {
-							internal.XprintIndexed(arg, index, len(args),
-								func() { internal.XxprintPackage(hash, pkg, packfile) },
-							)
+							output.Index(arg, index, len(args), func() { output.Package(hash, pkg, packfile) })
 							continue QueryLoop
 						}
 
 						if hash, pkg, err := registry.SlugTag(id, *tag, retries); err == nil {
-							internal.XprintIndexed(arg, index, len(args),
-								func() { internal.XxprintPackage(hash, pkg, packfile) },
-							)
+							output.Index(arg, index, len(args), func() { output.Package(hash, pkg, packfile) })
 							continue QueryLoop
 						}
 					}
@@ -68,22 +65,22 @@ func SearchCommand() *cli.Command {
 						Shader:    xstrings.Or(environment.Shader, packfile.Environment.Shader),
 					}
 
-					for _, registry := range internal.Registry(api) {
+					for _, registry := range manager.Registry(api) {
 						hashes, pkgs, err := registry.IDEnvironment(id, override, retries)
 						if err == nil && len(hashes) > 0 {
-							internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile) })
+							output.Index(arg, index, len(args), func() { output.Package(hashes[0], pkgs[hashes[0]], packfile) })
 							continue QueryLoop
 						}
 
 						hashes, pkgs, err = registry.SlugEnvironment(id, override, retries)
 						if err == nil && len(hashes) > 0 {
-							internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintPackage(hashes[0], pkgs[hashes[0]], packfile) })
+							output.Index(arg, index, len(args), func() { output.Package(hashes[0], pkgs[hashes[0]], packfile) })
 							continue QueryLoop
 						}
 					}
 				}
 
-				internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintError("No compatible results.") })
+				output.Index(arg, index, len(args), func() { output.Error("No compatible results.") })
 			}
 
 			return nil

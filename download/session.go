@@ -4,7 +4,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"sync"
 )
 
 type Download struct {
@@ -12,49 +11,49 @@ type Download struct {
 	URL      string
 }
 
-type Session []Download
+// type Session []Download
 
-func NewSession([]string) (Session, chan Message) {
+// func NewSession([]string) (Session, chan Message) {
 
-}
+// }
 
-func (session Session) Download(channel chan Message, parallel int) {
-	wait, index := new(sync.WaitGroup), new(int)
-	for range parallel {
-		go session.Spawn(channel, wait, index)
-	}
-	wait.Wait()
-}
+// func (session Session) Download(channel chan Message, parallel int) {
+// 	wait, index := new(sync.WaitGroup), new(int)
+// 	for range parallel {
+// 		go session.Spawn(channel, wait, index)
+// 	}
+// 	wait.Wait()
+// }
 
-func (session Session) Spawn(channel chan Message, wait *sync.WaitGroup, index *int) {
-	wait.Add(1)
-	defer wait.Done()
+// func (session Session) Spawn(channel chan Message, wait *sync.WaitGroup, index *int) {
+// 	wait.Add(1)
+// 	defer wait.Done()
 
-	for *index < len(session) {
-		current := *index
-		*index++
+// 	for *index < len(session) {
+// 		current := *index
+// 		*index++
 
-		channel <- Message{
-			Index:  current,
-			Status: StartStatus,
-		}
+// 		channel <- Message{
+// 			Index:  current,
+// 			Status: StartStatus,
+// 		}
 
-		err := session[current].Download()
-		if err != nil {
-			channel <- Message{
-				Index:  current,
-				Status: ErrorStatus,
-				Error:  err,
-			}
-			continue
-		}
+// 		err := session[current].Download()
+// 		if err != nil {
+// 			channel <- Message{
+// 				Index:  current,
+// 				Status: ErrorStatus,
+// 				Error:  err,
+// 			}
+// 			continue
+// 		}
 
-		channel <- Message{
-			Index:  current,
-			Status: FinishStatus,
-		}
-	}
-}
+// 		channel <- Message{
+// 			Index:  current,
+// 			Status: FinishStatus,
+// 		}
+// 	}
+// }
 
 func (download Download) Download() error {
 	request, err := http.NewRequest("GET", download.URL, nil)

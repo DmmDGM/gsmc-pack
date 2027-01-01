@@ -4,7 +4,8 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -31,26 +32,26 @@ func FileCommand() *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			args, retries := cmd.StringArgs("files"), cmd.Int("retries")
 
-			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
-			if !filepath.IsAbs(srcpath) {
-				srcpath = filepath.Join(mcdir, srcpath)
+			mcdir, pfpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(pfpath) {
+				pfpath = filepath.Join(mcdir, pfpath)
 			}
 
-			packfile, err := gsmclib.ReadPackfile(srcpath)
+			packfile, err := gsmclib.ReadPackfile(pfpath)
 			if err != nil {
 				return err
 			}
 
 		FileLoop:
 			for index, arg := range args {
-				for _, registry := range internal.Registries {
+				for _, registry := range manager.Registries {
 					if hash, pkg, err := registry.File(arg, retries); err == nil {
-						internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintPackage(hash, pkg, packfile) })
+						output.Index(arg, index, len(args), func() { output.Package(hash, pkg, packfile) })
 						continue FileLoop
 					}
 				}
 
-				internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintError("No compatible results.") })
+				output.Index(arg, index, len(args), func() { output.Error("No compatible results.") })
 			}
 
 			return nil

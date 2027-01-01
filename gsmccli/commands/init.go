@@ -3,9 +3,10 @@ package commands
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/input"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -37,20 +38,22 @@ func InitCommand() *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			dry, force, yes := cmd.Bool("dry"), cmd.Bool("new"), cmd.Bool("yes")
 
-			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
-			if !filepath.IsAbs(srcpath) {
-				srcpath = filepath.Join(mcdir, srcpath)
+			mcdir, pfpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(pfpath) {
+				pfpath = filepath.Join(mcdir, pfpath)
 			}
 
-			packfile, err := gsmclib.ReadPackfile(srcpath)
+			packfile, err := gsmclib.ReadPackfile(pfpath)
 			if err == nil {
 				if force {
-					if !yes && !internal.AskfYes("Packfile '%s' already exists, start over?", srcpath) {
-						return internal.Exitf("Initialization canceled.\n")
+					if !yes && !input.Yes("Packfile '%s' already exists, start over?", pfpath) {
+						fmt.Println("Initialization canceled.")
+						return nil
 					}
 				} else {
-					if !yes && !internal.AskfYes("Packfile '%s' already exists, reinitialize?", srcpath) {
-						return internal.Exitf("Initialization canceled.\n")
+					if !yes && !input.Yes("Packfile '%s' already exists, reinitialize?", pfpath) {
+						fmt.Println("Initialization canceled.")
+						return nil
 					}
 				}
 			}
@@ -59,18 +62,21 @@ func InitCommand() *cli.Command {
 				if data, err := json.MarshalIndent(packfile, "", "    "); err != nil {
 					return err
 				} else {
-					return internal.Exitf("%s\n", string(data))
+					fmt.Println(string(data))
+					return nil
 				}
 			}
 
-			if !yes && !internal.AskfYes("Write to packfile '%s'?", srcpath) {
-				return internal.Exitf("Initialization canceled.\n")
+			if !yes && !input.Yes("Write to packfile '%s'?", pfpath) {
+				fmt.Println("Initialization canceled.")
+				return nil
 			}
 
-			if err = gsmclib.WritePackfile(srcpath, packfile); err != nil {
+			if err = gsmclib.WritePackfile(pfpath, packfile); err != nil {
 				return err
 			} else {
-				return internal.Exitf("Initialized packfile '%s'!\n", srcpath)
+				fmt.Printf("Initialized packfile '%s'!\n", pfpath)
+				return nil
 			}
 		},
 	}

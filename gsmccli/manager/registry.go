@@ -1,4 +1,4 @@
-package internal
+package manager
 
 import (
 	"github.com/dmmdgm/gsmc-pack/gsmclib"

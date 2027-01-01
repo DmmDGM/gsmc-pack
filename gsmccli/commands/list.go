@@ -4,7 +4,8 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -14,24 +15,21 @@ func ListCommand() *cli.Command {
 		Name:  "list",
 		Usage: "Lists all tracked and untracked packages in the Minecraft directory",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
-			if !filepath.IsAbs(srcpath) {
-				srcpath = filepath.Join(mcdir, srcpath)
+			mcdir, pfpath := cmd.String("mcdir"), cmd.String("packfile")
+			if !filepath.IsAbs(pfpath) {
+				pfpath = filepath.Join(mcdir, pfpath)
 			}
 
-			instance := gsmclib.ReadInstance(mcdir)
-			packfile, err := gsmclib.ReadPackfile(srcpath)
+			packfile, err := gsmclib.ReadPackfile(pfpath)
 			if err != nil {
 				return err
 			}
+			instance := gsmclib.ReadInstance(mcdir)
+			entries := manager.Entries(instance, packfile)
 
-			entries, index := internal.Entries(instance, packfile), 0
-
+			index := 0
 			for hash, entry := range entries {
-				internal.XprintIndexed(hash, index, len(entries),
-					func() { internal.XxprintEntry(hash, entry) },
-				)
-
+				output.Index(hash, index, len(entries), func() { output.Entry(hash, entry) })
 				index++
 			}
 

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/internal"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
 )
@@ -64,7 +64,7 @@ func AddCommand() *cli.Command {
 				return err
 			}
 
-			var queue internal.Queue = slices.Collect(maps.Values(packfile.Packages))
+			var queue manager.Queue = slices.Collect(maps.Values(packfile.Packages))
 			queue.Start(5)
 			return nil
 		},
