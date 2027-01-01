@@ -6,8 +6,7 @@ import (
 )
 
 func Yes(format string, args ...any) bool {
-	prompt := fmt.Sprintf("%s [y/N] ", format)
-	fmt.Printf(prompt, args...)
+	fmt.Printf(fmt.Sprintf("%s [y/N] ", format), args...)
 
 	var confirmation string
 	switch fmt.Scanln(&confirmation); strings.ToUpper(confirmation) {

@@ -31,12 +31,10 @@ func Entries(instance gsmclib.Instance, packfile gsmclib.Packfile) map[string]En
 	for hash, dirs := range instance {
 		entry := entries[hash]
 
-		entry.Locations = slices.Concat(slices.Collect(maps.Values(dirs))...)
-
-		if len(entry.Locations) > 0 {
-			entry.Filepath = entry.Locations[0]
-
-			if metadata, err := reader.MetadataReader.Read(entry.Filepath); err == nil {
+		if locations := slices.Concat(slices.Collect(maps.Values(dirs))...); len(locations) > 0 {
+			entry.Filepath = locations[0]
+			entry.Locations = locations
+			if metadata, err := reader.MetadataReader.Read(locations[0]); err == nil {
 				entry.Metadata = &metadata
 			}
 		}

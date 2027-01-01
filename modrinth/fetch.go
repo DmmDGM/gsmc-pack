@@ -41,15 +41,15 @@ func ProjectVersions(projectID string, environment gsmclib.MonoEnvironment, retr
 		}
 	}
 
-	mchangelog := false
-	if value, err := json.Marshal(mchangelog); err == nil {
+	changelog := false
+	if value, err := json.Marshal(changelog); err == nil {
 		query.Add("include_changelog", string(value))
 	}
 
 	loaders := xslices.Mapper([]gsmclib.Loader{environment.Loader}, LoaderUnmapper)
 	shaders := xslices.Mapper([]gsmclib.Shader{environment.Shader}, ShaderUnmapper)
-	if mloaders := slices.Concat(loaders, shaders); len(mloaders) > 0 {
-		if value, err := json.Marshal(mloaders); err == nil {
+	if slice := slices.Concat(loaders, shaders); len(slice) > 0 {
+		if value, err := json.Marshal(slice); err == nil {
 			query.Add("loaders", string(value))
 		}
 	}

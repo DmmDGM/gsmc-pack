@@ -16,19 +16,24 @@ func Metadata(hash, srcpath string, metadata metadata.Metadata, instance gsmclib
 	if name == "" {
 		name = xstrings.Or(filepath.Base(srcpath), "N/A")
 	}
-	Line("Name:", 1, 13, "%s <%s>\n", name, id)
+
+	Line("Name:", 1, 13, "%s [%s]\n", name, id)
 
 	authors := xslices.Ensure(metadata.Authors, "(no author)")
+
 	Slice("Authors:", 1, 13, authors, 10)
 
 	description := xstrings.Or(metadata.Description, "(no description)")
+
 	Line("Description:", 1, 13, "%s\n", description)
 
 	Line("Hash:", 1, 13, "%s (SHA1)\n", hash)
 
-	locations := xslices.Ensure(slices.Concat(slices.Collect(maps.Values(instance[hash]))...), "(not in instance)")
+	locations := xslices.Ensure(slices.Concat(slices.Collect(maps.Values(instance[hash]))...), "(no file)")
+
 	Slice("Locations:", 1, 13, locations, 1)
 
 	version := xstrings.Or(metadata.Version, "(no version)")
+
 	Line("Version:", 1, 13, "%s\n", version)
 }

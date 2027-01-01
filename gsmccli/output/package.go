@@ -46,17 +46,20 @@ func Package(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile) {
 	pkgloaders := xslices.Ensure(pkg.Environment.Loaders, gsmclib.UnknownLoader)
 	pkgmcversions := xslices.Ensure(pkg.Environment.MCVersions, gsmclib.UnknownMCVersion)
 	pkgshaders := xslices.Ensure(pkg.Environment.Shaders, gsmclib.UnknownShader)
+
 	Slice("Supports:", 1, 15, pkgloaders, 10, packfile.Environment.Loader)
 	Slice("         ", 1, 15, pkgshaders, 10, packfile.Environment.Shader)
 	Slice("         ", 1, 15, pkgmcversions, 10, packfile.Environment.MCVersion)
 
 	pkgtypes := xslices.Ensure(pkg.Types, gsmclib.UnknownType)
+
 	Slice("Types:", 1, 15, pkgtypes, 10)
 
 	upstreamAPI := xstrings.Or(pkg.Upstream.API, gsmclib.UnknownAPI)
 	upstreamID := xstrings.Or(pkg.Upstream.ID, "---")
 	upstreamTag := xstrings.Or(pkg.Upstream.Tag, "---")
 	upstreamURL := xstrings.Or(pkg.Upstream.URL, "(no url)")
+
 	Line("Upstream:", 1, 15, "%s:%s@%s\n", upstreamAPI, upstreamID, upstreamTag)
 	Line("         ", 1, 15, "%s\n", upstreamURL)
 }

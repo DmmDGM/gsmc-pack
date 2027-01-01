@@ -14,12 +14,15 @@ func Overview(mcdir, srcpath string, instance gsmclib.Instance, packfile gsmclib
 	if name == "" {
 		name = xstrings.Or(filepath.Base(srcpath), "N/A")
 	}
+
 	Line("Name:", 1, 13, "%s <%s>\n", name, id)
 
 	authors := xslices.Ensure(packfile.Authors, "(no author)")
+
 	Slice("Authors:", 1, 13, authors, 10)
 
 	description := xstrings.Or(packfile.Description, "(no description)")
+
 	Line("Description:", 1, 13, "%s\n", description)
 
 	datapacks, mods, plugins, resourcepacks, shaderpacks := 0, 0, 0, 0, 0
@@ -40,6 +43,7 @@ func Overview(mcdir, srcpath string, instance gsmclib.Instance, packfile gsmclib
 		}
 	}
 	total := datapacks + mods + plugins + resourcepacks + shaderpacks
+
 	Line("Directory:", 1, 13, "%s :: %d File(s)\n", mcdir, total)
 	Line("          ", 1, 13, "  ├──  %*s :: %d File(s)\n", 14, gsmclib.InstanceDatapacksDirpath, datapacks)
 	Line("          ", 1, 13, "  ├──  %*s :: %d File(s)\n", 14, gsmclib.InstanceModsDirpath, mods)
@@ -61,10 +65,12 @@ func Overview(mcdir, srcpath string, instance gsmclib.Instance, packfile gsmclib
 			installed += 1
 		}
 	}
+
 	Line("Packages:", 1, 13, "%d Package(s) :: %d Compatible :: %d Installed\n", len(packfile.Packages), compatible, installed)
 
 	Line("Packfile:", 1, 13, "%s\n", srcpath)
 
 	version := xstrings.Or(packfile.Version, "(no version)")
+
 	Line("Version:", 1, 13, "%s\n", version)
 }

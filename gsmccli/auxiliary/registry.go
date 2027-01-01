@@ -5,7 +5,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/modrinth"
 )
 
-var Registries map[gsmclib.API]gsmclib.Registry = map[gsmclib.API]gsmclib.Registry{
+var Registries = map[gsmclib.API]gsmclib.Registry{
 	gsmclib.ModrinthAPI: modrinth.ModrinthRegistry{},
 }
 

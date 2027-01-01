@@ -11,25 +11,25 @@ import (
 
 func Entry(hash string, entry auxiliary.Entry) {
 	var name, id string
-	switch true {
-	case entry.Metadata != nil:
+	if entry.Metadata != nil {
 		name, id = entry.Metadata.Name, xstrings.Or(entry.Metadata.ID, "n/a")
 		if name == "" {
 			name = xstrings.Or(filepath.Base(entry.Filepath), "N/A")
 		}
-	case entry.Package != nil:
+	} else if entry.Package != nil {
 		name, id = xstrings.Or(path.Base(entry.Package.Upstream.URL), "N/A"), "n/a"
-	default:
+	} else {
 		name, id = "N/A", "n/a"
 	}
-	Line("Name:", 1, 11, "%s <%s>\n", name, id)
 
-	xhash := xstrings.Or(hash, "(no hash)")
-	Line("Hash:", 1, 11, "%s (SHA1)\n", xhash)
+	Line("Name:", 1, 11, "%s [%s]\n", name, id)
+
+	Line("Hash:", 1, 11, "%s (SHA1)\n", hash)
 
 	Line("Installed:", 1, 11, "%s\n", xstrings.Ternary(entry.Installed, "YES", "NO"))
 
 	locations := xslices.Ensure(entry.Locations, "(no file)")
+
 	Slice("Locations:", 1, 11, locations, 1)
 
 	Line("Tracked:", 1, 11, "%s\n", xstrings.Ternary(entry.Package != nil, "YES", "NO"))
@@ -40,5 +40,6 @@ func Entry(hash string, entry auxiliary.Entry) {
 	} else {
 		url = "(no url)"
 	}
+
 	Line("Upstream:", 1, 11, "%s\n", url)
 }
