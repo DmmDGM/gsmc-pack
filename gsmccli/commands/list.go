@@ -14,24 +14,21 @@ func ListCommand() *cli.Command {
 		Name:  "list",
 		Usage: "Lists all tracked and untracked packages in the Minecraft directory",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			mcdir := cmd.String("mcdir")
-			instance := gsmclib.ReadInstance(mcdir)
-
-			srcpath := cmd.String("packfile")
+			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
 			if !filepath.IsAbs(srcpath) {
 				srcpath = filepath.Join(mcdir, srcpath)
 			}
+
+			instance := gsmclib.ReadInstance(mcdir)
 			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}
 
-			entries := internal.Entries(packfile, instance)
-
-			index, total := 0, len(entries)
+			entries, index := internal.Entries(instance, packfile), 0
 
 			for hash, entry := range entries {
-				internal.XprintIndexed(hash, index, total,
+				internal.XprintIndexed(hash, index, len(entries),
 					func() { internal.XxprintEntry(hash, entry) },
 				)
 

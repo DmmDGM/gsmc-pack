@@ -1,6 +1,7 @@
 package internal
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
@@ -9,65 +10,49 @@ import (
 )
 
 type Entry struct {
-	Installed bool
-	Locations []string
-	Metadata  *metadata.Metadata
-	Package   *gsmclib.Package
-	Srcpath   string
+	Compatible bool
+	Filepath   string
+	Installed  bool
+	Locations  []string
+	Metadata   *metadata.Metadata
+	Package    *gsmclib.Package
 }
 
-func Entries(packfile gsmclib.Packfile, instance gsmclib.Instance) map[string]Entry {
+func Entries(instance gsmclib.Instance, packfile gsmclib.Packfile) map[string]Entry {
 	entries := map[string]Entry{}
 
 	for hash, pkg := range packfile.Packages {
-		entries[hash] = Entry{
-			Installed: false,
-			Locations: []string{},
-			Metadata:  nil,
-			Package:   &pkg,
-			Srcpath:   "",
-		}
+		loaderOK := slices.Contains(pkg.Environment.Loaders, packfile.Environment.Loader) || len(pkg.Environment.Loaders) == 0
+		mcversionOK := slices.Contains(pkg.Environment.MCVersions, packfile.Environment.MCVersion) || len(pkg.Environment.MCVersions) == 0
+		shaderOK := slices.Contains(pkg.Environment.Shaders, packfile.Environment.Shader) || len(pkg.Environment.Shaders) == 0
+		entries[hash] = Entry{Compatible: loaderOK && mcversionOK && shaderOK, Package: &pkg}
 	}
 
-	for pkgtype, directory := range instance {
-		for hash, entrypaths := range directory {
-			if entry, ok := entries[hash]; ok {
-				if !entry.Installed && entry.Package != nil {
-					entry.Installed = slices.Contains(entry.Package.Types, pkgtype)
-				}
+	for hash, dirs := range instance {
+		entry := entries[hash]
 
-				entry.Locations = slices.Concat(entry.Locations, entrypaths)
+		entry.Locations = slices.Concat(slices.Collect(maps.Values(dirs))...)
 
-				if entry.Metadata == nil {
-					for _, entrypath := range entrypaths {
-						if metadata, err := reader.MetadataReader.Read(entrypath); err == nil {
-							entry.Metadata = &metadata
-							break
-						}
-					}
-				}
+		if len(entry.Locations) > 0 {
+			entry.Filepath = entry.Locations[0]
 
-				entries[hash] = entry
-			} else {
-				entry = Entry{
-					Installed: false,
-					Locations: entrypaths,
-					Metadata:  nil,
-					Package:   nil,
-					Srcpath:   "",
-				}
+			if metadata, err := reader.MetadataReader.Read(entry.Filepath); err == nil {
+				entry.Metadata = &metadata
+			}
+		}
 
-				for _, entrypath := range entrypaths {
-					if metadata, err := reader.MetadataReader.Read(entrypath); err == nil {
-						entry.Metadata = &metadata
-						entry.Srcpath = entrypath
+		if !entry.Installed && entry.Package != nil {
+			for _, pkgtype := range entry.Package.Types {
+				if dirpath, ok := DirpathMapper[pkgtype]; ok {
+					if filenames, ok := dirs[dirpath]; ok && len(filenames) > 0 {
+						entry.Installed = true
 						break
 					}
 				}
-
-				entries[hash] = entry
 			}
 		}
+
+		entries[hash] = entry
 	}
 
 	return entries

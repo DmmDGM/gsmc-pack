@@ -9,12 +9,12 @@ import (
 )
 
 func XxprintEntry(hash string, entry Entry) {
-	name, id := "", ""
+	var name, id string
 	switch true {
 	case entry.Metadata != nil:
 		name, id = entry.Metadata.Name, xstrings.Or(entry.Metadata.ID, "n/a")
 		if name == "" {
-			name = xstrings.Or(filepath.Base(entry.Srcpath), "N/A")
+			name = xstrings.Or(filepath.Base(entry.Filepath), "N/A")
 		}
 	case entry.Package != nil:
 		name, id = xstrings.Or(path.Base(entry.Package.Upstream.URL), "N/A"), "n/a"
@@ -28,12 +28,12 @@ func XxprintEntry(hash string, entry Entry) {
 
 	Hprintf("Installed:", 1, 11, "%s\n", xstrings.Ternary(entry.Installed, "YES", "NO"))
 
-	locations := xslices.Ensure(entry.Locations, "(file not found)")
+	locations := xslices.Ensure(entry.Locations, "(no file)")
 	HprintSlice("Locations:", 1, 11, locations, 1)
 
 	Hprintf("Tracked:", 1, 11, "%s\n", xstrings.Ternary(entry.Package != nil, "YES", "NO"))
 
-	url := ""
+	var url string
 	if entry.Package != nil {
 		url = xstrings.Or(entry.Package.Upstream.URL, "(no url)")
 	} else {

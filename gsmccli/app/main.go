@@ -29,7 +29,7 @@ func New() *cli.Command {
 			&cli.StringFlag{
 				Name:    "packfile",
 				Aliases: []string{"p"},
-				Value:   gsmclib.DefaultPackfileFilename,
+				Value:   "gsmc-pack.json",
 				Usage:   "packfile filepath",
 			},
 		},

@@ -8,18 +8,10 @@ const (
 	PluginType       Type = "PLUGIN"
 	ResourcepackType Type = "RESOURCEPACK"
 	ShaderpackType   Type = "SHADERPACK"
+	VanillaType      Type = "VANILLA"
 
 	UnknownType Type = "N/A"
 )
-
-// func CoerceType[T ~string](str T) Type {
-// 	switch pkgtype := Type(strings.ToUpper(string(str))); pkgtype {
-// 	case DatapackType, ModType, PluginType, ResourcepackType, ShaderpackType:
-// 		return pkgtype
-// 	default:
-// 		return UnknownType
-// 	}
-// }
 
 func LoaderType(loader Loader) Type {
 	switch loader {
@@ -29,6 +21,8 @@ func LoaderType(loader Loader) Type {
 		return ModType
 	case BukkitLoader, FoliaLoader, PaperLoader, PurpurLoader, SpigotLoader:
 		return PluginType
+	case VanillaLoader:
+		return VanillaType
 	default:
 		return UnknownType
 	}
@@ -38,6 +32,8 @@ func ShaderType(shader Shader) Type {
 	switch shader {
 	case IrisShader, OptifineShader:
 		return ShaderpackType
+	case VanillaShader:
+		return VanillaType
 	default:
 		return UnknownType
 	}

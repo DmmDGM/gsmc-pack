@@ -18,24 +18,20 @@ const (
 func ReadInstance(mcdir string) Instance {
 	instance := Instance{}
 	readdir := func(dirpath string) {
-		if pkgs, err := os.ReadDir(filepath.Join(mcdir, dirpath)); err == nil {
-			for _, pkg := range pkgs {
-				srcpath := filepath.Join(mcdir, dirpath, pkg.Name())
+		if entries, err := os.ReadDir(filepath.Join(mcdir, dirpath)); err == nil {
+			for _, entry := range entries {
+				srcpath := filepath.Join(mcdir, dirpath, entry.Name())
 
 				hash, err := HashPackage(srcpath)
 				if err != nil {
 					continue
 				}
 
-				if entry, ok := instance[hash]; ok {
-					if filenames, ok := entry[dirpath]; ok {
-						entry[dirpath] = append(filenames, pkg.Name())
-					} else {
-						entry[dirpath] = []string{pkg.Name()}
-					}
-					instance[hash] = entry
+				if dirs, ok := instance[hash]; ok {
+					dirs[dirpath] = append(dirs[dirpath], srcpath)
+					instance[hash] = dirs
 				} else {
-					instance[hash] = map[string][]string{dirpath: {pkg.Name()}}
+					instance[hash] = map[string][]string{dirpath: {srcpath}}
 				}
 			}
 		}

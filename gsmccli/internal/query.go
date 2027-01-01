@@ -38,9 +38,9 @@ func QueryEnvironment(queryEnvironment string) gsmclib.MonoEnvironment {
 
 	var environment gsmclib.MonoEnvironment
 	for override := range strings.SplitSeq(queryEnvironment, "+") {
-		if loader := gsmclib.Loader(override); gsmclib.LoaderType(loader) != gsmclib.UnknownType {
+		if loader := gsmclib.Loader(strings.ToUpper(override)); gsmclib.LoaderType(loader) != gsmclib.UnknownType {
 			environment.Loader = loader
-		} else if shader := gsmclib.Shader(override); gsmclib.ShaderType(shader) != gsmclib.UnknownType {
+		} else if shader := gsmclib.Shader(strings.ToUpper(override)); gsmclib.ShaderType(shader) != gsmclib.UnknownType {
 			environment.Shader = shader
 		} else if override != "" {
 			environment.MCVersion = gsmclib.MCVersion(override)

@@ -29,31 +29,28 @@ func FileCommand() *cli.Command {
 			},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			files, retries := cmd.StringArgs("files"), cmd.Int("retries")
+			args, retries := cmd.StringArgs("files"), cmd.Int("retries")
 
 			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
 			if !filepath.IsAbs(srcpath) {
 				srcpath = filepath.Join(mcdir, srcpath)
 			}
+
 			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}
 
 		FileLoop:
-			for index, file := range files {
+			for index, arg := range args {
 				for _, registry := range internal.Registries {
-					if hash, pkg, err := registry.File(file, retries); err == nil {
-						internal.XprintIndexed(file, index, len(files),
-							func() { internal.XxprintPackage(hash, pkg, packfile) },
-						)
+					if hash, pkg, err := registry.File(arg, retries); err == nil {
+						internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintPackage(hash, pkg, packfile) })
 						continue FileLoop
 					}
 				}
 
-				internal.XprintIndexed(file, index, len(files),
-					func() { internal.XxprintError("No compatible results.") },
-				)
+				internal.XprintIndexed(arg, index, len(args), func() { internal.XxprintError("No compatible results.") })
 			}
 
 			return nil

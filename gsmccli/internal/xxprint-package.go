@@ -37,19 +37,18 @@ func XxprintPackage(hash string, pkg gsmclib.Package, packfile gsmclib.Packfile)
 	}
 
 	Hprintf("Compatibility:", 1, 15, "%s\n", xstrings.Ternary(loaderOK && mcversionOK && shaderOK, "COMPATIBLE", "INCOMPATIBLE"))
-	Hprintf("Environment:", 1, 15, "running %s got %s (loader) [%s]\n", packfile.Environment.Loader, loader, xstrings.Ternary(loaderOK, "OK", "ERR"))
-	Hprintf("            ", 1, 15, "running %s got %s (shader) [%s]\n", packfile.Environment.Shader, shader, xstrings.Ternary(shaderOK, "OK", "ERR"))
-	Hprintf("            ", 1, 15, "running %s got %s (mcversion) [%s]\n", packfile.Environment.MCVersion, mcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))
+	Hprintf("Environment:", 1, 15, "running %s need %s (loader) [%s]\n", packfile.Environment.Loader, loader, xstrings.Ternary(loaderOK, "OK", "ERR"))
+	Hprintf("            ", 1, 15, "running %s need %s (shader) [%s]\n", packfile.Environment.Shader, shader, xstrings.Ternary(shaderOK, "OK", "ERR"))
+	Hprintf("            ", 1, 15, "running %s need %s (mcversion) [%s]\n", packfile.Environment.MCVersion, mcversion, xstrings.Ternary(mcversionOK, "OK", "ERR"))
 
-	xhash := xstrings.Or(hash, "(no hash)")
-	Hprintf("Hash:", 1, 15, "%s (SHA1)\n", xhash)
+	Hprintf("Hash:", 1, 15, "%s (SHA1)\n", hash)
 
 	pkgloaders := xslices.Ensure(pkg.Environment.Loaders, gsmclib.UnknownLoader)
 	pkgmcversions := xslices.Ensure(pkg.Environment.MCVersions, gsmclib.UnknownMCVersion)
 	pkgshaders := xslices.Ensure(pkg.Environment.Shaders, gsmclib.UnknownShader)
-	HprintSlice("Supports:", 1, 15, pkgloaders, 10, loader)
-	HprintSlice("         ", 1, 15, pkgshaders, 10, shader)
-	HprintSlice("         ", 1, 15, pkgmcversions, 10, mcversion)
+	HprintSlice("Supports:", 1, 15, pkgloaders, 10, packfile.Environment.Loader)
+	HprintSlice("         ", 1, 15, pkgshaders, 10, packfile.Environment.Shader)
+	HprintSlice("         ", 1, 15, pkgmcversions, 10, packfile.Environment.MCVersion)
 
 	pkgtypes := xslices.Ensure(pkg.Types, gsmclib.UnknownType)
 	HprintSlice("Types:", 1, 15, pkgtypes, 10)

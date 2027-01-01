@@ -41,6 +41,7 @@ func InitCommand() *cli.Command {
 			if !filepath.IsAbs(srcpath) {
 				srcpath = filepath.Join(mcdir, srcpath)
 			}
+
 			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err == nil {
 				if force {
@@ -60,9 +61,13 @@ func InitCommand() *cli.Command {
 				} else {
 					return internal.Exitf("%s\n", string(data))
 				}
-			} else if !yes && !internal.AskfYes("Write to packfile '%s'?", srcpath) {
+			}
+
+			if !yes && !internal.AskfYes("Write to packfile '%s'?", srcpath) {
 				return internal.Exitf("Initialization canceled.\n")
-			} else if err = gsmclib.WritePackfile(srcpath, packfile); err != nil {
+			}
+
+			if err = gsmclib.WritePackfile(srcpath, packfile); err != nil {
 				return err
 			} else {
 				return internal.Exitf("Initialized packfile '%s'!\n", srcpath)

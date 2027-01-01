@@ -8,7 +8,7 @@ import (
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 )
 
-func XxprintStat(mcdir, srcpath string, packfile gsmclib.Packfile, instance gsmclib.Instance, entries map[string]Entry) {
+func XxprintEntries(mcdir, srcpath string, instance gsmclib.Instance, packfile gsmclib.Packfile, entries map[string]Entry) {
 	name, id := packfile.Name, xstrings.Or(packfile.ID, "n/a")
 	if name == "" {
 		name = xstrings.Or(filepath.Base(srcpath), "N/A")
@@ -21,11 +21,23 @@ func XxprintStat(mcdir, srcpath string, packfile gsmclib.Packfile, instance gsmc
 	description := xstrings.Or(packfile.Description, "(no description)")
 	Hprintf("Description:", 1, 13, "%s\n", description)
 
-	datapacks := len(instance[gsmclib.DatapackType])
-	mods := len(instance[gsmclib.ModType])
-	plugins := len(instance[gsmclib.PluginType])
-	resourcepacks := len(instance[gsmclib.ResourcepackType])
-	shaderpacks := len(instance[gsmclib.ShaderpackType])
+	datapacks, mods, plugins, resourcepacks, shaderpacks := 0, 0, 0, 0, 0
+	for _, dirs := range instance {
+		for dirpath, filenames := range dirs {
+			switch dirpath {
+			case gsmclib.InstanceDatapacksDirpath:
+				datapacks += len(filenames)
+			case gsmclib.InstanceModsDirpath:
+				mods += len(filenames)
+			case gsmclib.InstancePluginsDirpath:
+				plugins += len(filenames)
+			case gsmclib.InstanceResourcepacksDirpath:
+				resourcepacks += len(filenames)
+			case gsmclib.InstanceShaderpacksDirpath:
+				shaderpacks += len(filenames)
+			}
+		}
+	}
 	total := datapacks + mods + plugins + resourcepacks + shaderpacks
 	Hprintf("Directory:", 1, 13, "%s :: %d File(s)\n", mcdir, total)
 	Hprintf("          ", 1, 13, "  ├──  %*s :: %d File(s)\n", 14, gsmclib.InstanceDatapacksDirpath, datapacks)
@@ -34,29 +46,18 @@ func XxprintStat(mcdir, srcpath string, packfile gsmclib.Packfile, instance gsmc
 	Hprintf("          ", 1, 13, "  ├──  %*s :: %d File(s)\n", 14, gsmclib.InstanceResourcepacksDirpath, resourcepacks)
 	Hprintf("          ", 1, 13, "  └──  %*s :: %d File(s)\n", 14, gsmclib.InstanceShaderpacksDirpath, shaderpacks)
 
-	loader := gsmclib.CoerceLoader(packfile.Environment.Loader)
-	mcversion := gsmclib.CoerceMCVersion(packfile.Environment.MCVersion)
-	shader := gsmclib.CoerceShader(packfile.Environment.Shader)
-	Hprintf("Environment:", 1, 13, "running %s (loader)\n", loader)
-	Hprintf("            ", 1, 13, "running %s (shader)\n", shader)
-	Hprintf("            ", 1, 13, "running %s (mcversion)\n", mcversion)
+	Hprintf("Environment:", 1, 13, "running %s (loader)\n", packfile.Environment.Loader)
+	Hprintf("            ", 1, 13, "running %s (shader)\n", packfile.Environment.MCVersion)
+	Hprintf("            ", 1, 13, "running %s (mcversion)\n", packfile.Environment.Shader)
 
 	compatible, installed := 0, 0
 	for _, entry := range entries {
-		if entry.Package != nil {
-			whichloader := packfile.Environment.Loader.Which(entry.Package.Environment.Loaders)
-			whichmcversion := packfile.Environment.MCVersion.Which(entry.Package.Environment.MCVersions)
-			whichshader := packfile.Environment.Shader.Which(entry.Package.Environment.Shaders)
-			loaderOK := whichloader != gsmclib.UnknownLoader
-			mcversionOK := whichmcversion != gsmclib.UnknownMCVersion
-			shaderOK := whichshader != gsmclib.UnknownShader
-			if loaderOK && mcversionOK && shaderOK {
-				compatible++
-			}
+		if entry.Compatible {
+			compatible += 1
 		}
 
 		if entry.Installed {
-			installed++
+			installed += 1
 		}
 	}
 	Hprintf("Packages:", 1, 13, "%d Package(s) :: %d Compatible :: %d Installed\n", len(packfile.Packages), compatible, installed)

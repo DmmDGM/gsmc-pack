@@ -15,8 +15,6 @@ type Packfile struct {
 	Version     string             `json:"version"`
 }
 
-const DefaultPackfileFilename string = "gsmc-pack.json"
-
 func ReadPackfile(srcpath string) (Packfile, error) {
 	data, err := os.ReadFile(srcpath)
 	if err != nil {

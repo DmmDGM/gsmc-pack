@@ -14,23 +14,20 @@ func StatCommand() *cli.Command {
 		Name:  "stat",
 		Usage: "Gives overview for all tracked and untracked packages in the Minecraft directory",
 		Action: func(ctx context.Context, cmd *cli.Command) error {
-			mcdir := cmd.String("mcdir")
-			instance := gsmclib.ReadInstance(mcdir)
-
-			srcpath := cmd.String("packfile")
+			mcdir, srcpath := cmd.String("mcdir"), cmd.String("packfile")
 			if !filepath.IsAbs(srcpath) {
 				srcpath = filepath.Join(mcdir, srcpath)
 			}
+
+			instance := gsmclib.ReadInstance(mcdir)
 			packfile, err := gsmclib.ReadPackfile(srcpath)
 			if err != nil {
 				return err
 			}
 
-			entries := internal.Entries(packfile, instance)
+			entries := internal.Entries(instance, packfile)
 
-			internal.XprintUnindexed(srcpath,
-				func() { internal.XxprintStat(mcdir, srcpath, packfile, instance, entries) },
-			)
+			internal.XprintUnindexed(srcpath, func() { internal.XxprintEntries(mcdir, srcpath, instance, packfile, entries) })
 
 			return nil
 		},
