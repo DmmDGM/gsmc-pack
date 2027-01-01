@@ -4,7 +4,7 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/auxiliary"
 	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
@@ -44,7 +44,7 @@ func FileCommand() *cli.Command {
 
 		FileLoop:
 			for index, arg := range args {
-				for _, registry := range manager.Registries {
+				for _, registry := range auxiliary.Registries {
 					if hash, pkg, err := registry.File(arg, retries); err == nil {
 						output.Index(arg, index, len(args), func() { output.Package(hash, pkg, packfile) })
 						continue FileLoop

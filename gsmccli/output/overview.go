@@ -3,13 +3,13 @@ package output
 import (
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/auxiliary"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 )
 
-func Overview(mcdir, srcpath string, instance gsmclib.Instance, packfile gsmclib.Packfile, entries map[string]manager.Entry) {
+func Overview(mcdir, srcpath string, instance gsmclib.Instance, packfile gsmclib.Packfile, entries map[string]auxiliary.Entry) {
 	name, id := packfile.Name, xstrings.Or(packfile.ID, "n/a")
 	if name == "" {
 		name = xstrings.Or(filepath.Base(srcpath), "N/A")

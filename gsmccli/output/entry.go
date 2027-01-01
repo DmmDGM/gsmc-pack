@@ -4,12 +4,12 @@ import (
 	"path"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/auxiliary"
 	"github.com/dmmdgm/gsmc-pack/utility/xslices"
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
 )
 
-func Entry(hash string, entry manager.Entry) {
+func Entry(hash string, entry auxiliary.Entry) {
 	var name, id string
 	switch true {
 	case entry.Metadata != nil:

@@ -4,7 +4,7 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/auxiliary"
 	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/urfave/cli/v3"
@@ -26,7 +26,7 @@ func StatCommand() *cli.Command {
 			}
 
 			instance := gsmclib.ReadInstance(mcdir)
-			entries := manager.Entries(instance, packfile)
+			entries := auxiliary.Entries(instance, packfile)
 
 			output.Block(pfpath, func() { output.Overview(mcdir, pfpath, instance, packfile, entries) })
 

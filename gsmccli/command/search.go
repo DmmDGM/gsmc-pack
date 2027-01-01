@@ -4,7 +4,7 @@ import (
 	"context"
 	"path/filepath"
 
-	"github.com/dmmdgm/gsmc-pack/gsmccli/manager"
+	"github.com/dmmdgm/gsmc-pack/gsmccli/auxiliary"
 	"github.com/dmmdgm/gsmc-pack/gsmccli/output"
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
 	"github.com/dmmdgm/gsmc-pack/utility/xstrings"
@@ -45,9 +45,9 @@ func SearchCommand() *cli.Command {
 
 		QueryLoop:
 			for index, arg := range args {
-				switch api, id, tag, environment := manager.Query(arg); true {
+				switch api, id, tag, environment := auxiliary.Query(arg); true {
 				case tag != nil:
-					for _, registry := range manager.Registry(api) {
+					for _, registry := range auxiliary.Registry(api) {
 						if hash, pkg, err := registry.IDTag(id, *tag, retries); err == nil {
 							output.Index(arg, index, len(args), func() { output.Package(hash, pkg, packfile) })
 							continue QueryLoop
@@ -65,7 +65,7 @@ func SearchCommand() *cli.Command {
 						Shader:    xstrings.Or(environment.Shader, packfile.Environment.Shader),
 					}
 
-					for _, registry := range manager.Registry(api) {
+					for _, registry := range auxiliary.Registry(api) {
 						hashes, pkgs, err := registry.IDEnvironment(id, override, retries)
 						if err == nil && len(hashes) > 0 {
 							output.Index(arg, index, len(args), func() { output.Package(hashes[0], pkgs[hashes[0]], packfile) })

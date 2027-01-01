@@ -1,4 +1,4 @@
-package manager
+package auxiliary
 
 import (
 	"github.com/dmmdgm/gsmc-pack/gsmclib"
