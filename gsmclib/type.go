@@ -1,9 +1,5 @@
 package gsmclib
 
-import (
-	"strings"
-)
-
 type Type string
 
 const (
@@ -12,18 +8,18 @@ const (
 	PluginType       Type = "PLUGIN"
 	ResourcepackType Type = "RESOURCEPACK"
 	ShaderpackType   Type = "SHADERPACK"
+
+	UnknownType Type = "N/A"
 )
 
-const UnknownType Type = "UNKNOWN"
-
-func CoerceType[T ~string](str T) Type {
-	switch pkgtype := Type(strings.ToUpper(string(str))); pkgtype {
-	case DatapackType, ModType, PluginType, ResourcepackType, ShaderpackType:
-		return pkgtype
-	default:
-		return UnknownType
-	}
-}
+// func CoerceType[T ~string](str T) Type {
+// 	switch pkgtype := Type(strings.ToUpper(string(str))); pkgtype {
+// 	case DatapackType, ModType, PluginType, ResourcepackType, ShaderpackType:
+// 		return pkgtype
+// 	default:
+// 		return UnknownType
+// 	}
+// }
 
 func LoaderType(loader Loader) Type {
 	switch loader {

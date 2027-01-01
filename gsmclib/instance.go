@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 )
 
-type Instance map[Type]map[string][]string
+type Instance map[string]map[string][]string
 
 const (
 	InstanceDatapacksDirpath     string = "datapacks/"
@@ -16,35 +16,36 @@ const (
 )
 
 func ReadInstance(mcdir string) Instance {
-	return Instance{
-		DatapackType:     ReadInstanceDirpath(mcdir, InstanceDatapacksDirpath),
-		ModType:          ReadInstanceDirpath(mcdir, InstanceModsDirpath),
-		PluginType:       ReadInstanceDirpath(mcdir, InstancePluginsDirpath),
-		ResourcepackType: ReadInstanceDirpath(mcdir, InstanceResourcepacksDirpath),
-		ShaderpackType:   ReadInstanceDirpath(mcdir, InstanceShaderpacksDirpath),
-	}
-}
+	instance := Instance{}
+	readdir := func(dirpath string) {
+		if pkgs, err := os.ReadDir(filepath.Join(mcdir, dirpath)); err == nil {
+			for _, pkg := range pkgs {
+				srcpath := filepath.Join(mcdir, dirpath, pkg.Name())
 
-func ReadInstanceDirpath(mcdir string, dirpath string) map[string][]string {
-	entries, err := os.ReadDir(filepath.Join(mcdir, dirpath))
-	if err != nil {
-		return nil
-	}
+				hash, err := HashPackage(srcpath)
+				if err != nil {
+					continue
+				}
 
-	directory := map[string][]string{}
-	for _, entry := range entries {
-		entrypath := filepath.Join(mcdir, dirpath, entry.Name())
-		hash, err := HashPackage(entrypath)
-		if err != nil {
-			continue
-		}
-
-		if entrypaths, ok := directory[hash]; ok {
-			directory[hash] = append(entrypaths, entrypath)
-		} else {
-			directory[hash] = []string{entrypath}
+				if entry, ok := instance[hash]; ok {
+					if filenames, ok := entry[dirpath]; ok {
+						entry[dirpath] = append(filenames, pkg.Name())
+					} else {
+						entry[dirpath] = []string{pkg.Name()}
+					}
+					instance[hash] = entry
+				} else {
+					instance[hash] = map[string][]string{dirpath: {pkg.Name()}}
+				}
+			}
 		}
 	}
 
-	return directory
+	readdir(InstanceDatapacksDirpath)
+	readdir(InstanceModsDirpath)
+	readdir(InstancePluginsDirpath)
+	readdir(InstanceResourcepacksDirpath)
+	readdir(InstanceShaderpacksDirpath)
+
+	return instance
 }

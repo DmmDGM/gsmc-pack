@@ -11,21 +11,21 @@ func Query(query string) (gsmclib.API, string, *string, *gsmclib.MonoEnvironment
 	regexpIDTag := regexp.MustCompile(`^(?:(.+):)?(.+)@(.+)$`)
 	if matches := regexpIDTag.FindStringSubmatch(query); matches != nil {
 		queryAPI, queryID, queryTag := matches[1], matches[2], matches[3]
-		return gsmclib.CoerceAPI(queryAPI), queryID, &queryTag, nil
+		return gsmclib.API(queryAPI), queryID, &queryTag, nil
 	}
 
 	regexpIDEnvironment := regexp.MustCompile(`^(?:(.+):)?(.+)#(.+(?:\+.+)*)$`)
 	if matches := regexpIDEnvironment.FindStringSubmatch(query); matches != nil {
 		queryAPI, queryID, queryEnvironment := matches[1], matches[2], matches[3]
 		environment := QueryEnvironment(queryEnvironment)
-		return gsmclib.CoerceAPI(queryAPI), queryID, nil, &environment
+		return gsmclib.API(queryAPI), queryID, nil, &environment
 	}
 
 	regexpID := regexp.MustCompile(`^(?:(.+):)?(.+)$`)
 	if matches := regexpID.FindStringSubmatch(query); matches != nil {
 		queryAPI, queryID := matches[1], matches[2]
 		environment := QueryEnvironment("")
-		return gsmclib.CoerceAPI(queryAPI), queryID, nil, &environment
+		return gsmclib.API(queryAPI), queryID, nil, &environment
 	}
 
 	return gsmclib.UnknownAPI, "", nil, nil
@@ -38,19 +38,12 @@ func QueryEnvironment(queryEnvironment string) gsmclib.MonoEnvironment {
 
 	var environment gsmclib.MonoEnvironment
 	for override := range strings.SplitSeq(queryEnvironment, "+") {
-		if loader := gsmclib.CoerceLoader(override); loader != gsmclib.UnknownLoader {
+		if loader := gsmclib.Loader(override); gsmclib.LoaderType(loader) != gsmclib.UnknownType {
 			environment.Loader = loader
-			continue
-		}
-
-		if shader := gsmclib.CoerceShader(override); shader != gsmclib.UnknownShader {
+		} else if shader := gsmclib.Shader(override); gsmclib.ShaderType(shader) != gsmclib.UnknownType {
 			environment.Shader = shader
-			continue
-		}
-
-		if mcversion := gsmclib.CoerceMCVersion(override); mcversion != gsmclib.UnknownMCVersion {
-			environment.MCVersion = mcversion
-			continue
+		} else if override != "" {
+			environment.MCVersion = gsmclib.MCVersion(override)
 		}
 	}
 
